@@ -1,81 +1,49 @@
-import { useRef, useState, useEffect } from "react";
-
-type OrientationAPI = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<string>;
-};
-const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-
-export function useMotion() {
-  const aim = useRef({ x: 0, y: 0 });
-  const [supported, setSupported] = useState(false);
-  const [enabled, setEnabled] = useState(false);
-  const [notice, setNotice] = useState("");
-  useEffect(() => {
-    setSupported(
-      window.isSecureContext &&
-        navigator.maxTouchPoints > 0 &&
-        "DeviceOrientationEvent" in window
-    );
-    function point(e: PointerEvent) {
-      if (enabled) return;
-      aim.current = {
-        x: (2 * e.clientX) / innerWidth - 1,
-        y: 1 - (2 * e.clientY) / innerHeight,
-      };
-    }
-    window.addEventListener("pointermove", point);
-    return () => window.removeEventListener("pointermove", point);
-  }, [enabled]);
-  function unavailable() {
-    setNotice("Tilt unavailable. Drag to explore.");
-    setEnabled(false);
+// Follow the device only when orientation events are already available.
+// Never interrupt opening the invitation with a permission prompt.
+export function parallax(el: HTMLElement) {
+  let x = 0,
+    y = 0,
+    targetX = 0,
+    targetY = 0;
+  let zero: { beta: number; gamma: number; angle: number } | undefined;
+  function point(e: PointerEvent) {
+    targetX = (2 * e.clientX) / window.innerWidth - 1;
+    targetY = (2 * e.clientY) / window.innerHeight - 1;
   }
-  useEffect(() => {
-    if (!enabled) return;
-    let start: { x: number; y: number; angle: number } | undefined;
-    const timeout = window.setTimeout(unavailable, 3000);
-    function orient(e: DeviceOrientationEvent) {
-      if (e.gamma === null || e.beta === null) return;
-      window.clearTimeout(timeout);
-      const angle = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
-      if (!start || start.angle !== angle)
-        start = { x: e.gamma, y: e.beta, angle };
-      const dx = (e.gamma - start.x) / 22,
-        dy = (e.beta - start.y) / 22;
-      aim.current = {
-        x: clamp(dx * Math.cos(angle) + dy * Math.sin(angle)),
-        y: clamp(dx * Math.sin(angle) - dy * Math.cos(angle)),
-      };
-    }
+  function center() {
+    targetX = targetY = 0;
+  }
+  function orient({ beta, gamma }: DeviceOrientationEvent) {
+    if (beta == null || gamma == null) return;
+    const angle = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
+    if (!zero || angle !== zero.angle) zero = { beta, gamma, angle };
+    const dx = (gamma - zero.gamma) / 24,
+      dy = (beta - zero.beta) / 24;
+    const bound = (n: number) => Math.max(-1, Math.min(1, n));
+    targetX = bound(dx * Math.cos(angle) + dy * Math.sin(angle));
+    targetY = bound(dy * Math.cos(angle) - dx * Math.sin(angle));
+  }
+  el.addEventListener("pointermove", point);
+  el.addEventListener("pointerleave", center);
+  if (window.isSecureContext && navigator.maxTouchPoints)
     window.addEventListener("deviceorientation", orient);
-    return () => {
-      window.clearTimeout(timeout);
+  return {
+    tick(dt: number) {
+      const weight = 1 - Math.exp(-6 * dt);
+      x += (targetX - x) * weight;
+      y += (targetY - y) * weight;
+      if (Math.abs(x - targetX) + Math.abs(y - targetY) > 0.0001) {
+        el.style.setProperty("--dx", x.toFixed(4));
+        el.style.setProperty("--dy", y.toFixed(4));
+      }
+      return { x, y };
+    },
+    dispose() {
+      el.removeEventListener("pointermove", point);
+      el.removeEventListener("pointerleave", center);
       window.removeEventListener("deviceorientation", orient);
-      aim.current = { x: 0, y: 0 };
-    };
-  }, [enabled]);
-  useEffect(() => {
-    if (!notice) return;
-    const timeout = setTimeout(() => setNotice(""), 3500);
-    return () => clearTimeout(timeout);
-  }, [notice]);
-  async function toggle() {
-    if (enabled) {
-      setEnabled(false);
-      return;
-    }
-    try {
-      const api = DeviceOrientationEvent as OrientationAPI;
-      if (
-        api.requestPermission &&
-        (await api.requestPermission()) !== "granted"
-      )
-        return unavailable();
-      setNotice("");
-      setEnabled(true);
-    } catch {
-      unavailable();
-    }
-  }
-  return { aim, enabled, supported, toggle, notice };
+      el.style.removeProperty("--dx");
+      el.style.removeProperty("--dy");
+    },
+  };
 }

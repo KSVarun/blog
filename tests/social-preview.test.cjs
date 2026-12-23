@@ -106,26 +106,29 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
   }
 });
 
-for (const suffix of ["", "/book", "/lotus", "/rings", "/stars"]) {
-  const route = "/engagement" + suffix;
-  test(route + " serves a complete invitation without JavaScript", async () => {
-    const { html, status } = await request(route);
-    assert.equal(status, 200);
-    assert.match(html, /<main class="garden [a-z]+-design" lang="kn">/);
-    assert.match(html, /src="\/moonlit-garden\/card.webp"/);
-    assert.match(html, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall/);
-    assert.match(html, /href="\/moonlit-garden\/engagement.ics"/);
-    assert.match(html, /ಮಧ್ಯಾಹ್ನ 12/);
-    assert.ok(html.includes('href="https://www.varunks.xyz' + route + '"'));
-    assert.doesNotMatch(html, /<header\b/);
-  });
-}
+test("engagement has the complete Kannada invitation and a single venue link", async () => {
+  const { html, meta } = await render("/engagement");
+  const main = html.match(/<main.*?<\/main>/s)[0];
+  assert.equal(meta.get("og:url"), "https://www.varunks.xyz/engagement");
+  assert.match(main, /lang="kn"/);
+  assert.match(main, /ವರುಣ್ ಕೆ. ಎಸ್. ಮತ್ತು ಸುಷ್ಮಾ ಎಸ್./);
+  assert.match(main, /15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ/);
+  assert.match(main, /ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು/);
+  assert.equal((main.match(/<a /g) || []).length, 1);
+  assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
+  assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav/);
+  assert.doesNotMatch(html, /<header\b/);
+  const letters = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/letters.svg"), "utf8");
+  const ids = [...main.matchAll(/letters\.svg#([\w-]+)/g)].map(match => match[1]);
+  assert.ok(ids.includes("varun-0") && ids.includes("sushma-0"));
+  for (const id of ids) assert.ok(letters.includes('id="' + id + '"'), id);
+});
 
-test("calendar uses noon in Bengaluru and the map from the revised card", () => {
-  const raw = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/engagement.ics"), "utf8");
-  assert.ok(raw.endsWith("END:VCALENDAR\r\n"));
-  for (const line of raw.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75);
-  const event = raw.replace(/\r\n /g, "");
-  assert.match(event, /DTSTART:20270215T063000Z/);
-  assert.match(event, /Vismay\+Party\+Hall.*0x7e007d939535ce82/);
+test("previous invitation previews open the two-screen design", async () => {
+  for (const design of ["book", "lotus", "rings", "stars"]) {
+    const response = await request("/engagement/" + design);
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), "/engagement");
+  }
+  assert.equal((await request("/engagement/unknown")).status, 404);
 });
