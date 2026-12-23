@@ -57,26 +57,36 @@ html:has(.moonlit) {
 .moonlit .scenery {
   transform: translate(calc(var(--dx) * -0.45cqh), calc(var(--dy) * -0.45cqh));
 }
-.moonlit .scenery img {
+.moonlit .print {
   position: absolute;
   height: 100%;
+  aspect-ratio: 1672 / 941;
   width: auto;
-  max-width: none;
   left: 50%;
   transform: translateX(-50%);
 }
-/* Keep the sky clear for the lettering. Cool the shadows with distance
-   from the moon, following its center even when the print is cropped. */
-.moonlit:not([data-garden="day"]) .scenery::after {
-  content: "";
+.moonlit .print img,
+.moonlit .garden-motion,
+.moonlit .shade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at 50% 30%,
-    transparent calc(var(--print-height) * 0.21),
-    #06164130 calc(var(--print-height) * 0.35),
-    #03102c70 calc(var(--print-height) * 0.94)
-  );
+  width: 100%;
+  height: 100%;
+}
+.moonlit .garden-motion[data-crop="portrait"] {
+  visibility: hidden;
+}
+/* Shade the foliage, with openings for the sky and the couple on the path. */
+.moonlit .shade {
+  --couple: 12% 28% at 49% 82%;
+  --sky: 18% 32% at 50% 30%;
+  background: radial-gradient(ellipse at 50% 50%, #09163085, #000613bb);
+  mask-image: radial-gradient(ellipse var(--couple), transparent 25%, #000 100%),
+    radial-gradient(ellipse var(--sky), #0002 64%, #000 100%);
+  mask-composite: intersect;
+}
+.moonlit[data-garden="day"] .shade {
+  background: linear-gradient(145deg, #14240733, #08170e80);
 }
 .moonlit .moon {
   height: var(--print-height);
@@ -187,7 +197,7 @@ html:has(.moonlit) {
 .moonlit .wedding-date:after {
   transform: scaleX(-1);
 }
-.moonlit canvas {
+.moonlit .overture canvas {
   position: absolute;
   width: 74%;
   height: 26%;
@@ -257,6 +267,19 @@ html:has(.moonlit) {
 /* The tall print extends the tree canopy and steps. Keep the letters and
    jewelry centered over the moon independently of the viewport crop. */
 @media (max-aspect-ratio: 3/5) {
+  .moonlit .garden-motion[data-crop="portrait"] {
+    visibility: visible;
+  }
+  .moonlit .garden-motion[data-crop="wide"] {
+    visibility: hidden;
+  }
+  .moonlit .print {
+    aspect-ratio: 841 / 1870;
+  }
+  .moonlit .shade {
+    --couple: 28% 17% at 49% 67%;
+    --sky: 50% 21% at 50% 31%;
+  }
   .moonlit {
     --height: max(228cqw, 109cqh);
     --print-height: calc(var(--height) * 0.63);

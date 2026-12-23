@@ -2,9 +2,11 @@ import type { LinksFunction, MetaFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect, useRef, useState } from "react";
 import { getSocialMeta } from "../social-meta";
+import { GardenLights } from "./GardenLights";
 import type { loader } from "./garden";
 import { parallax } from "./motion";
 import styles from "./invitation.css";
+import lamps from "./lamps.css";
 
 const venue =
   "https://www.google.com/maps/place/Vismay+Party+Hall/data=!4m2!3m1!1s0x3bae3dc3df211e85:0x7e007d939535ce82";
@@ -12,13 +14,16 @@ const title = "ವರುಣ್ ಮತ್ತು ಸುಷ್ಮಾ • ನಿಶ�
 const details =
   "15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ • ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು";
 
-export const links: LinksFunction = () => [{ rel: "stylesheet", href: styles }];
+export const links: LinksFunction = () => [
+  { rel: "stylesheet", href: styles },
+  { rel: "stylesheet", href: lamps },
+];
 export const meta: MetaFunction<typeof loader> = ({ location, data }) => [
   ...getSocialMeta({
     pathname: location.pathname,
     title,
     description: details,
-    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp`,
+    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp?v=2`,
     imageAlt: title,
   }),
   { name: "robots", content: "noindex" },
@@ -140,13 +145,16 @@ export default function Invitation() {
   const { garden } = useLoaderData<typeof loader>();
   const root = useRef<HTMLElement>(null);
   const scenery = useRef<HTMLImageElement>(null);
+  const gardenCanvas = useRef<HTMLCanvasElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [screen, setScreen] = useState<Screen>("loading");
   useEffect(() => {
     const el = root.current!;
     const surface = canvas.current!;
+    const foliage = gardenCanvas.current!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let stage: ReturnType<typeof import("./stage").createStage> | undefined;
+    let breeze: ReturnType<typeof import("./breeze").createBreeze> | undefined;
     let motion: ReturnType<typeof parallax> | undefined;
     let frame = 0,
       previous = 0,
@@ -172,6 +180,7 @@ export default function Invitation() {
       elapsed += dt;
       transition += dt;
       const { x, y } = motion.tick(dt);
+      breeze?.draw(elapsed);
       if (auto && elapsed >= 5.6) show("invitation");
       if (current === "rings" || transition < 0.9) {
         stage.draw(
@@ -188,6 +197,8 @@ export default function Invitation() {
       cancelAnimationFrame(frame);
       motion?.dispose();
       motion = undefined;
+      breeze?.dispose();
+      breeze = undefined;
       stage?.dispose();
       stage = undefined;
     }
@@ -198,13 +209,15 @@ export default function Invitation() {
     async function start() {
       if (reduce.matches) return fallback();
       const image = scenery.current!;
-      const [{ createStage }] = await Promise.all([
+      const [{ createStage }, { createBreeze }] = await Promise.all([
         import("./stage"),
+        import("./breeze"),
         image.decode(),
       ]);
       if (disposed || reduce.matches || current !== "loading") return;
       clearTimeout(loadingLimit);
       stage = createStage(surface, image, garden === "day");
+      breeze = createBreeze(foliage, image, garden);
       motion = parallax(el);
       current = "rings";
       setScreen(current);
@@ -256,6 +269,7 @@ export default function Invitation() {
     window.addEventListener("keydown", keys);
     reduce.addEventListener("change", fallback);
     surface.addEventListener("webglcontextlost", fallback);
+    foliage.addEventListener("webglcontextlost", fallback);
     start().catch(fallback);
     return () => {
       disposed = true;
@@ -267,6 +281,7 @@ export default function Invitation() {
       window.removeEventListener("keydown", keys);
       reduce.removeEventListener("change", fallback);
       surface.removeEventListener("webglcontextlost", fallback);
+      foliage.removeEventListener("webglcontextlost", fallback);
     };
   }, [garden]);
   return (
@@ -278,18 +293,25 @@ export default function Invitation() {
       data-screen={screen}
     >
       <div className="vista">
-        <picture className="scenery" aria-hidden="true">
-          <source
-            media="(max-aspect-ratio: 3/5)"
-            srcSet={`/moonlit-garden/${garden}-steps.webp`}
-          />
-          <img
-            ref={scenery}
-            src={`/moonlit-garden/${garden}-lake.webp`}
-            alt=""
-            draggable={false}
-          />
-        </picture>
+        <div className="scenery" aria-hidden="true">
+          <div className="print">
+            <picture>
+              <source
+                media="(max-aspect-ratio: 3/5)"
+                srcSet={`/moonlit-garden/${garden}-steps.webp`}
+              />
+              <img
+                ref={scenery}
+                src={`/moonlit-garden/${garden}-lake.webp`}
+                alt=""
+                draggable={false}
+              />
+            </picture>
+            <canvas ref={gardenCanvas} className="garden-motion" />
+            <div className="shade" />
+            <GardenLights day={garden === "day"} />
+          </div>
+        </div>
         <Butterflies />
         <div className="moon">
           <div className="overture" aria-hidden="true">

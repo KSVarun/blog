@@ -1,0 +1,170 @@
+.moonlit .garden-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.moonlit .step-lamps {
+  display: none;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .step-lamps {
+    display: block;
+  }
+  .moonlit .landing-lamps,
+  .moonlit .floating-lamps {
+    display: none;
+  }
+}
+.moonlit .diya {
+  position: absolute;
+  aspect-ratio: 3.4;
+  transform: translate(-50%, -100%);
+  border-radius: 16% 16% 45% 45% / 20% 20% 90% 90%;
+  background: linear-gradient(
+    90deg,
+    #502016,
+    #a64916 20%,
+    #ffe695 43%,
+    #c86012 61%,
+    #4b190c
+  );
+  box-shadow: 0 2px 3px #1b0a06a6;
+}
+.moonlit .diya::before {
+  content: "";
+  position: absolute;
+  inset: -27% 0 64%;
+  background: radial-gradient(
+    ellipse,
+    #fff6b8 6%,
+    #ffb119 38%,
+    #ac4410 64%,
+    #ffe792 69%
+  );
+  border-radius: 50%;
+}
+.moonlit .diya i {
+  position: absolute;
+  left: 40%;
+  width: 20%;
+  bottom: 96%;
+  aspect-ratio: 0.44;
+  transform-origin: 50% 100%;
+  border-radius: 70% 30% 49% 51% / 80% 80% 20% 20%;
+  background: radial-gradient(
+    ellipse at 50% 72%,
+    white 20%,
+    #ffffae 48%,
+    #ffad27 73%
+  );
+  animation: flame 1.67s ease-in-out infinite;
+  animation-delay: inherit;
+}
+.moonlit .diya i::before {
+  content: "";
+  position: absolute;
+  width: 1600%;
+  aspect-ratio: 1;
+  left: -750%;
+  bottom: -370%;
+  background: radial-gradient(
+    closest-side,
+    #ffef7ccd,
+    #ff9a07a1 13%,
+    #ff601036 36%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+.moonlit .diya::after {
+  content: "";
+  position: absolute;
+  inset: 27% -130% -111%;
+  background: radial-gradient(closest-side, #ffbb425c, transparent);
+}
+.moonlit[data-garden="day"] .diya {
+  opacity: 0.8;
+}
+.moonlit[data-garden="day"] .diya i::before {
+  opacity: 0.17;
+}
+.moonlit .floating-lamps .diya::after {
+  inset: 100% -20% -570%;
+  background: repeating-linear-gradient(
+    175deg,
+    #ffde81 0 3%,
+    transparent 6% 12%
+  );
+  mask-image: radial-gradient(
+    ellipse closest-side at 50% 34%,
+    black,
+    transparent
+  );
+  animation: ripple 3.6s ease-in-out infinite alternate;
+  animation-delay: inherit;
+}
+.moonlit .firefly {
+  position: absolute;
+  width: clamp(1.5px, 0.29cqh, 3.5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbb0;
+  box-shadow: 0 0 3px 1px #ffd756, 0 0 9px 3px #dafa466b;
+  animation: firefly ease-in-out infinite;
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  20% {
+    transform: skewX(-9deg) scaleY(0.88);
+  }
+  48% {
+    transform: rotate(-5deg) scaleY(1.08);
+  }
+  65% {
+    transform: skewX(6deg) scaleY(0.92);
+  }
+  79% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.75, 1.05) skewX(6deg);
+    opacity: 0.72;
+  }
+  to {
+    transform: scale(1.12, 0.81) skewX(-5deg);
+    opacity: 0.46;
+  }
+}
+@keyframes firefly {
+  0%,
+  100% {
+    opacity: 0.05;
+    transform: translate(0, 0);
+  }
+  22% {
+    opacity: 0.94;
+    transform: translate(1.2cqh, -1.7cqh);
+  }
+  40% {
+    opacity: 0.2;
+    transform: translate(0.7cqh, -2.6cqh);
+  }
+  68% {
+    opacity: 0.78;
+    transform: translate(-1.6cqh, -1.6cqh);
+  }
+  85% {
+    opacity: 0;
+    transform: translate(-0.8cqh, 0.5cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moonlit .firefly {
+    opacity: 0.52;
+  }
+}

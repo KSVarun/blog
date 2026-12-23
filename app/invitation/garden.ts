@@ -1,6 +1,6 @@
 import { redirect, type LoaderFunctionArgs } from "@remix-run/node";
 
-type Garden = "blue" | "day" | "night";
+export type Garden = "blue" | "day" | "night";
 
 export function loader({ params: { garden } }: LoaderFunctionArgs): {
   garden: Garden;
