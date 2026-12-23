@@ -49,7 +49,7 @@ export const meta: MetaFunction<typeof loader> = ({ location, data }) => {
       lang: data?.lang,
       title,
       description: details(lang),
-      image: `/moonlit-garden/${card}.webp?v=7`,
+      image: `/moonlit-garden/${card}.webp?v=8`,
       imageAlt: title,
     }),
     { name: "robots", content: "noindex" },
@@ -373,7 +373,7 @@ export default function Invitation() {
             </picture>
             <canvas ref={gardenCanvas} className="garden-motion" />
             <div className="shade" />
-            <GardenLights day={garden === "day"} />
+            <GardenLights garden={garden} />
           </div>
         </div>
         <div className="moon">

@@ -124,7 +124,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=7`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=8`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -138,7 +138,10 @@ for (const [pathname, expected] of [
     assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav|glimmers/);
     assert.match(main, /class="garden-motion"/);
     assert.match(main, /class="temple-lamps"/);
-    assert.equal((main.match(/class="diya"/g) || []).length, 2);
+    assert.equal((main.match(/class="diya"/g) || []).length, garden === "blue" ? 2 : 4);
+    for (const place of ["doorway", "gopura"]) {
+      assert.equal(main.includes(`data-place="${place}"`), garden !== "blue");
+    }
     assert.doesNotMatch(main, /step-lamps|floating-lamps/);
     const fireflies = main.match(/<i class="firefly"[^>]*>/g) || [];
     assert.equal(fireflies.length > 0, garden !== "day");
@@ -169,10 +172,10 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=7`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=8`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
-      assert.equal((main.match(/class="diya"/g) || []).length, 2);
+      assert.equal((main.match(/class="diya"/g) || []).length, garden === "blue" ? 2 : 4);
       assert.equal((main.match(/<a /g) || []).length, 1);
       assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
       if (lang === "en") {

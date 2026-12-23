@@ -43,7 +43,7 @@
   aspect-ratio: 120 / 110;
   transform: translate(-50%, -100%);
 }
-.moonlit .diya:last-child {
+.moonlit .temple-lamps .diya:last-child {
   left: 100%;
   transform: translate(-50%, -100%) scaleX(-1);
 }
@@ -88,6 +88,57 @@
   z-index: 1;
   background: url("/moonlit-garden/diya.svg") center / contain no-repeat;
   filter: blur(0.26px);
+}
+
+/* Front-facing lamps sit on the inner threshold and the central finial. */
+.moonlit .diya[data-place] {
+  left: 49.94%;
+  aspect-ratio: 90 / 120;
+}
+.moonlit .diya[data-place="doorway"] {
+  --diameter: 0.96%;
+  --spill: 1;
+  top: 71.82%;
+}
+.moonlit[data-garden="day"] .diya[data-place="doorway"] {
+  top: 72.15%;
+}
+.moonlit .diya[data-place="gopura"] {
+  --diameter: 0.8%;
+  --spill: 0.7;
+  top: 50.66%;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .diya[data-place="doorway"],
+  .moonlit[data-garden="day"] .diya[data-place="doorway"] {
+    --diameter: 2.7%;
+    top: 60.5%;
+  }
+  .moonlit .diya[data-place="gopura"] {
+    --diameter: 2.24%;
+    top: 45.75%;
+  }
+}
+.moonlit .diya[data-place] i {
+  background-image: url("/moonlit-garden/temple-diya.svg");
+}
+.moonlit .diya[data-place]::before {
+  inset: -100% -135% -65%;
+  background: radial-gradient(ellipse 30% 5% at 50% 76%, #ff9f2b96, transparent),
+    radial-gradient(
+      ellipse 50% 50% at 50% 52%,
+      #fff79f 2%,
+      #ffac22b3 16%,
+      #ff72154a 47%,
+      transparent
+    );
+  mask-image: none;
+}
+.moonlit[data-garden="day"] .diya[data-place]::before {
+  opacity: calc(var(--spill) * 0.6);
+}
+.moonlit .diya[data-place]::after {
+  inset: 95% 12% -5%;
 }
 .moonlit .firefly {
   position: absolute;

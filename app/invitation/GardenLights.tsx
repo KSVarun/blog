@@ -1,3 +1,5 @@
+import type { Garden } from "./garden";
+
 // Keep flight centers among the leaves, outside the inscription.
 const edges = [
   [8, 24],
@@ -36,7 +38,7 @@ const lights = [
   [62, 81],
 ];
 
-export function GardenLights({ day }: { day: boolean }) {
+export function GardenLights({ garden }: { garden: Garden }) {
   return (
     <div className="garden-lights" aria-hidden="true">
       <div className="temple-lamps">
@@ -47,7 +49,17 @@ export function GardenLights({ day }: { day: boolean }) {
           <i />
         </div>
       </div>
-      {!day &&
+      {garden !== "blue" && (
+        <>
+          <div className="diya" data-place="doorway">
+            <i />
+          </div>
+          <div className="diya" data-place="gopura">
+            <i />
+          </div>
+        </>
+      )}
+      {garden !== "day" &&
         lights.map(([x, y], i) => (
           <i
             className="firefly"

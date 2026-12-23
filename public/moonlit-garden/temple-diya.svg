@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120">
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#713112"/>
+      <stop offset=".15" stop-color="#e7821d"/>
+      <stop offset=".28" stop-color="#ffdf83"/>
+      <stop offset=".39" stop-color="#ac4712"/>
+      <stop offset=".56" stop-color="#5d210c"/>
+      <stop offset=".78" stop-color="#ca6115"/>
+      <stop offset=".91" stop-color="#ffc64f"/>
+      <stop offset="1" stop-color="#82320b"/>
+    </linearGradient>
+    <radialGradient id="oil">
+      <stop stop-color="#ffef76"/>
+      <stop offset=".54" stop-color="#f5951a"/>
+      <stop offset="1" stop-color="#732007"/>
+    </radialGradient>
+    <linearGradient id="flame" x2="0" y2="1">
+      <stop stop-color="#e94b03"/>
+      <stop offset=".6" stop-color="#ff9710"/>
+      <stop offset="1" stop-color="#ffde39"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#brass)" stroke="#632008" stroke-width="2">
+    <path d="M40 93H50Q46 105 64 111L69 117H21L26 111Q44 105 40 93Z"/>
+    <path d="M2 76Q45 83 88 76Q81 97 45 99Q9 97 2 76Z"/>
+  </g>
+  <ellipse cx="45" cy="75" rx="43" ry="7" fill="url(#oil)" stroke="#ffc03e" stroke-width="3"/>
+  <path d="M9 84Q45 95 81 84M27 111H63" stroke="#fff195" stroke-width="2" fill="none"/>
+  <path d="M45 75L44 60" stroke="#682906" stroke-width="6"/>
+  <path d="M45 70C11 62 41 32 48 1C51 31 75 63 45 70Z" fill="url(#flame)"/>
+  <path d="M45 67C28 61 42 44 47 21C49 40 63 63 45 67Z" fill="#fffce1"/>
+</svg>

@@ -60,17 +60,19 @@ function leaf([x, y, tipX, tipY]: Blade): Region {
 }
 
 function regions(garden: Garden, tall: boolean): Region[] {
+  // Keep the whole animated patch inside the back panel, clear of both hands
+  // and the trousers. The pavilion print has a higher hem in portrait.
   if (tall) {
     return [
       [Part.Silk, 318, 1294, 82, 136, 0],
-      [Part.Coat, 475, garden === "blue" ? 1213 : 1250, 70, 76, 0],
+      [Part.Coat, 460, garden === "blue" ? 1205 : 1233, 33, 41, 0],
       ...portrait.map(leaf),
       [Part.Water, 420, waterline.tall + 215, 250, 215, 0],
     ];
   }
   return [
     [Part.Silk, 752, 825, 63, 103, 0],
-    [Part.Coat, 872, 776, 52, 56, 0],
+    [Part.Coat, 868, 772, 27, 31, 0],
     ...landscape.map(leaf),
     [Part.Water, 220, waterline.wide + 96, 220, 96, 0],
     [Part.Water, 1452, waterline.wide + 96, 220, 96, 0],
