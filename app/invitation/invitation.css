@@ -67,6 +67,16 @@ html:has(.moonlit) {
 .moonlit .garden-motion[data-crop="portrait"] {
   visibility: hidden;
 }
+/* The tablet view reserves the bottom of the frame for the reflection. */
+.moonlit:has(.garden-motion[data-foreground]) {
+  --height: 90cqh;
+}
+.moonlit .garden-motion[data-foreground],
+.moonlit .garden-motion[data-foreground] + .shade {
+  height: calc(100% * 1069 / 941);
+  --couple: 12% 24% at 49% 72%;
+  --sky: 18% 28% at 50% 26%;
+}
 /* Shade the foliage, with openings for the sky and the couple on the path. */
 .moonlit .shade {
   --couple: 12% 28% at 49% 82%;

@@ -3,103 +3,91 @@
   inset: 0;
   pointer-events: none;
 }
-/* Lamps sit on the top tread, aligned with the two entrance pillars. */
+
+/* Each print has a different top tread. Anchor the clay foot to the stone. */
 .moonlit .temple-lamps {
   position: absolute;
-  top: 72%;
-  left: 44.5%;
-  right: 44.5%;
+  top: 72.15%;
+  inset-inline: 44.6%;
+  --spill: 1;
+  --diameter: 18%;
+}
+.moonlit[data-garden="day"] .temple-lamps {
+  top: 72.38%;
+  inset-inline: 45.3%;
+  --spill: 0.23;
 }
 .moonlit[data-garden="blue"] .temple-lamps {
-  top: 71.5%;
-  left: 45.5%;
-  right: 45.5%;
+  top: 71.84%;
+  inset-inline: 45.55%;
 }
 @media (max-aspect-ratio: 3/5) {
   .moonlit .temple-lamps {
     top: 60.8%;
-    left: 37%;
-    right: 37%;
+    inset-inline: 37.5%;
+    --diameter: 23%;
+  }
+  .moonlit[data-garden="day"] .temple-lamps {
+    top: 61.1%;
+    inset-inline: 37.5%;
   }
   .moonlit[data-garden="blue"] .temple-lamps {
-    top: 57.6%;
-    left: 37.5%;
-    right: 37.5%;
+    top: 57.65%;
+    inset-inline: 38%;
+    --diameter: 21%;
   }
-}
-.moonlit .diya:last-child {
-  left: 100%;
 }
 .moonlit .diya {
   position: absolute;
-  width: 15%;
-  aspect-ratio: 3.4;
+  width: var(--diameter);
+  aspect-ratio: 120 / 110;
   transform: translate(-50%, -100%);
-  border-radius: 16% 16% 45% 45% / 20% 20% 90% 90%;
-  background: linear-gradient(
-    90deg,
-    #502016,
-    #a64916 20%,
-    #ffe695 43%,
-    #c86012 61%,
-    #4b190c
-  );
-  box-shadow: 0 2px 3px #1b0a06a6;
 }
-.moonlit .diya::before {
-  content: "";
-  position: absolute;
-  inset: -27% 0 64%;
-  background: radial-gradient(
-    ellipse,
-    #fff6b8 6%,
-    #ffb119 38%,
-    #ac4410 64%,
-    #ffe792 69%
-  );
-  border-radius: 50%;
+.moonlit .diya:last-child {
+  left: 100%;
+  transform: translate(-50%, -100%) scaleX(-1);
 }
+.moonlit .diya::before,
+.moonlit .diya::after,
 .moonlit .diya i {
-  position: absolute;
-  left: 40%;
-  width: 20%;
-  bottom: 96%;
-  aspect-ratio: 0.44;
-  border-radius: 70% 30% 49% 51% / 80% 80% 20% 20%;
-  background: radial-gradient(
-    ellipse at 50% 72%,
-    white 20%,
-    #ffffae 48%,
-    #ffad27 73%
-  );
-}
-.moonlit .diya i::before {
   content: "";
   position: absolute;
-  width: 1600%;
-  aspect-ratio: 1;
-  left: -750%;
-  bottom: -370%;
+}
+/* Light falls off from the wick, then spreads across the horizontal tread. */
+.moonlit .diya::before {
+  inset: -79% -80% -61% -65%;
+  opacity: var(--spill);
   background: radial-gradient(
-    closest-side,
-    #ffef7ccd,
-    #ff9a07a1 13%,
-    #ff601036 36%,
-    transparent
-  );
-  mix-blend-mode: screen;
+      ellipse 33% 4% at 49% 74%,
+      #ffbd5999,
+      #ff932454 52%,
+      transparent
+    ),
+    radial-gradient(ellipse 39% 11% at 49% 74%, #ff751641, transparent),
+    radial-gradient(
+      ellipse 42% 49% at 60% 50%,
+      #ffcc61fa,
+      #ffa52b99 18%,
+      #ff821a52 41%,
+      #ff631016 72%,
+      transparent
+    );
+  mask-image: linear-gradient(90deg, black 60%, transparent 96%);
 }
 .moonlit .diya::after {
-  content: "";
-  position: absolute;
-  inset: 27% -130% -111%;
-  background: radial-gradient(closest-side, #ffbb425c, transparent);
+  inset: 91% 0 -8% -21%;
+  background: radial-gradient(
+    closest-side,
+    #150509fa 12%,
+    #20100ccc 36%,
+    transparent
+  );
 }
-.moonlit[data-garden="day"] .diya {
-  opacity: 0.8;
-}
-.moonlit[data-garden="day"] .diya i::before {
-  opacity: 0.17;
+.moonlit .diya i {
+  inset: 0;
+  z-index: 1;
+  background: url("/moonlit-garden/diya.svg") center / contain no-repeat;
+  filter: blur(0.26px);
 }
 .moonlit .firefly {
   position: absolute;

@@ -23,7 +23,7 @@ export const meta: MetaFunction<typeof loader> = ({ location, data }) => [
     pathname: location.pathname,
     title,
     description: details,
-    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp?v=3`,
+    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp?v=4`,
     imageAlt: title,
   }),
   { name: "robots", content: "noindex" },

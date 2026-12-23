@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { Garden } from "./garden";
+import { foregroundDepth, riverMask, riverShader, waterline } from "./river";
 
 const enum Part {
   Silk,
@@ -63,43 +64,25 @@ function regions(garden: Garden, tall: boolean): Region[] {
       [Part.Silk, 318, 1294, 82, 136, 0],
       [Part.Coat, 475, garden === "blue" ? 1213 : 1250, 70, 76, 0],
       ...portrait.map(leaf),
+      [Part.Water, 420, waterline.tall + 215, 250, 215, 0],
     ];
   }
-  // Only the wide print has open water. Keep ripples inside the banks,
-  // clear of the lilies and butterflies in each of the three scenes.
-  const water =
-    garden === "day"
-      ? [
-          [194, 727, 117, 27],
-          [218, 764, 64, 15],
-          [288, 669, 62, 17],
-          [1520, 732, 108, 26],
-          [1490, 768, 70, 15],
-          [1402, 670, 59, 17],
-        ]
-      : [
-          [115, 720, 65, 14],
-          [229, 765, 64, 15],
-          [341, 714, 43, 10],
-          [1375, 716, 66, 17],
-          [1494, 775, 39, 14],
-          [1576, 716, 74, 13],
-        ];
   return [
     [Part.Silk, 752, 825, 63, 103, 0],
     [Part.Coat, 872, 776, 52, 56, 0],
     ...landscape.map(leaf),
-    ...water.map(([x, y, rx, ry]): Region => [Part.Water, x, y, rx, ry, 0]),
+    [Part.Water, 220, waterline.wide + 96, 220, 96, 0],
+    [Part.Water, 1452, waterline.wide + 96, 220, 96, 0],
   ];
 }
 
 const vertexShader = /* glsl */ `
   uniform vec2 size;
-  uniform float time, gust, lag;
+  uniform float time, gust, lag, frameHeight;
   attribute vec4 bounds;
   attribute vec3 joint;
   varying vec2 sampleUV;
-  varying float shade, edge, glint;
+  varying float shade, edge, isWater;
 
   mat2 turn(float angle) {
     float c = cos(angle), s = sin(angle);
@@ -111,7 +94,7 @@ const vertexShader = /* glsl */ `
     vec2 center = bounds.xy;
     float part = joint.x, phase = joint.z;
     mat2 axis = turn(joint.y);
-    glint = 0.;
+    isWater = part == ${Part.Water}. ? 1. : 0.;
     float r = length(q);
     edge = 1. - smoothstep(.85,.99,r);
     float pin = 1. - smoothstep(.43,.91,r);
@@ -144,20 +127,14 @@ const vertexShader = /* glsl */ `
       local.xz = turn(tilt*1.7)*local.xz;
       local.y -= halfSize.y*1.19;
       shade += tilt*.72;
-    } else {
-      // Two slow crossing waves. Shift only the reflection, by less than
-      // one source pixel, and catch a trace of light at the crests.
-      vec2 p = center + rest;
-      float a = p.y*.84 + p.x*.042 + time*1.28;
-      float b = p.y*1.33 - p.x*.065 - time*.83;
-      float slope = .58*sin(a) + .42*cos(b);
-      float fade = 1.-smoothstep(.32,.94,r);
-      sampleUV.y += slope*.82*fade/size.y;
-      glint = .095*fade*smoothstep(.32,1.,slope);
     }
     vec2 pixel = center + axis * mix(rest,local.xy,pin);
+    // Keep the exposed stone below the portrait sari completely still.
+    if (part == ${Part.Silk}. && size.y > size.x) {
+      edge *= 1. - smoothstep(1396.,1405.,pixel.y);
+    }
     shade = mix(1.,shade,pin);
-    gl_Position = vec4(pixel/size*vec2(2.,-2.) + vec2(-1.,1.),0.,1.);
+    gl_Position = vec4(pixel/vec2(size.x,frameHeight)*vec2(2.,-2.) + vec2(-1.,1.),0.,1.);
   }
 `;
 
@@ -172,6 +149,9 @@ export function createBreeze(
     powerPreference: "low-power",
   });
   const uniforms = {
+    shore: { value: null as T.Texture | null },
+    day: { value: garden === "day" },
+    frameHeight: { value: 0 },
     art: { value: null as T.Texture | null },
     size: { value: new T.Vector2() },
     time: { value: 0 },
@@ -187,10 +167,12 @@ export function createBreeze(
     forceSinglePass: true,
     fragmentShader: `
       uniform sampler2D art;
+      ${riverShader}
       varying vec2 sampleUV;
-      varying float shade, edge, glint;
+      varying float shade, edge, isWater;
       void main() {
-        gl_FragColor = vec4(texture2D(art, sampleUV).rgb * shade + glint, edge);
+        if (isWater > .5) gl_FragColor = river();
+        else gl_FragColor = vec4(texture2D(art, sampleUV).rgb * shade, edge);
       }
     `,
   });
@@ -201,10 +183,18 @@ export function createBreeze(
   const mesh = new T.Mesh(geometry, material);
   mesh.frustumCulled = false;
   const camera = new T.Camera();
+  const narrow = matchMedia("(max-aspect-ratio: 6/5)");
 
   function fit() {
     const { naturalWidth: w, naturalHeight: h } = image;
+    if (!w || !h) return;
     const parts = regions(garden, h > w);
+    const extra = w > h && narrow.matches ? foregroundDepth : 0;
+    if (extra) {
+      // Overlap the last 20px so the bank can follow the plants at the edges.
+      const radius = (extra + 20) / 2;
+      parts.push([Part.Water, w / 2, h + extra - radius, w / 2, radius, 0]);
+    }
     const bounds = parts.flatMap(([, x, y, rx, ry]) => [x, y, rx, ry]);
     const joints = parts.flatMap(([kind, , , , , angle], i) => [
       kind,
@@ -222,19 +212,24 @@ export function createBreeze(
     );
     geometry.instanceCount = parts.length;
     uniforms.size.value.set(w, h);
+    uniforms.frameHeight.value = h + extra;
     // A picture source change can also change the texture dimensions.
     // WebGL storage cannot be resized in place.
     uniforms.art.value?.dispose();
+    uniforms.shore.value?.dispose();
+    uniforms.shore.value = riverMask(garden, h > w);
     const texture = new T.Texture(image);
     texture.generateMipmaps = false;
     texture.minFilter = T.LinearFilter;
     texture.needsUpdate = true;
     uniforms.art.value = texture;
     canvas.dataset.crop = h > w ? "portrait" : "wide";
-    renderer.setSize(w, h, false);
+    canvas.toggleAttribute("data-foreground", extra > 0);
+    renderer.setSize(w, h + extra, false);
   }
   fit();
   image.addEventListener("load", fit);
+  narrow.addEventListener("change", fit);
   let last = -1,
     next = 0,
     target = 0,
@@ -257,9 +252,12 @@ export function createBreeze(
     },
     dispose() {
       image.removeEventListener("load", fit);
+      narrow.removeEventListener("change", fit);
+      canvas.removeAttribute("data-foreground");
       geometry.dispose();
       plane.dispose();
       uniforms.art.value?.dispose();
+      uniforms.shore.value?.dispose();
       material.dispose();
       renderer.dispose();
       canvas.width = 0;
