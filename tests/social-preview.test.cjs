@@ -120,3 +120,12 @@ for (const suffix of ["", "/book", "/lotus", "/rings", "/stars"]) {
     assert.doesNotMatch(html, /<header\b/);
   });
 }
+
+test("calendar uses noon in Bengaluru and the map from the revised card", () => {
+  const raw = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/engagement.ics"), "utf8");
+  assert.ok(raw.endsWith("END:VCALENDAR\r\n"));
+  for (const line of raw.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75);
+  const event = raw.replace(/\r\n /g, "");
+  assert.match(event, /DTSTART:20270215T063000Z/);
+  assert.match(event, /Vismay\+Party\+Hall.*0x7e007d939535ce82/);
+});
