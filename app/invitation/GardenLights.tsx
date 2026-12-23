@@ -1,5 +1,5 @@
-// Fireflies stay still among the leaves in the two night gardens.
-const lights = [
+// Keep flight centers among the leaves, outside the inscription.
+const edges = [
   [8, 24],
   [22, 12],
   [30, 6],
@@ -26,6 +26,15 @@ const lights = [
   [91, 94],
   [14, 96],
 ];
+const lights = [
+  ...edges,
+  [39, 8],
+  [61, 6],
+  [33, 57],
+  [64, 60],
+  [39, 76],
+  [62, 81],
+];
 
 export function GardenLights({ day }: { day: boolean }) {
   return (
@@ -42,10 +51,16 @@ export function GardenLights({ day }: { day: boolean }) {
         lights.map(([x, y], i) => (
           <i
             className="firefly"
+            data-wide={i >= edges.length || undefined}
             key={i}
             style={{
               left: x + "%",
               top: y + "%",
+              animationDuration: `${9000 + ((i * 733) % 6800)}ms, ${
+                3100 + (i % 6) * 510
+              }ms`,
+              animationDelay: `-${i * 2370}ms, -${i * 1630}ms`,
+              animationDirection: i % 2 ? "reverse, normal" : "normal",
             }}
           />
         ))}

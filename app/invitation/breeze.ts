@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createButterflies } from "./butterflies";
 import type { Garden } from "./garden";
 import { foregroundDepth, riverMask, riverShader, waterline } from "./river";
 
@@ -41,7 +42,7 @@ const landscape: Blade[] = [
   [1277, 109, 1275, 170],
   [1489, 81, 1456, 142],
   [1072, 223, 1049, 263],
-  [1165, 620, 1122, 673],
+  [1165, 620, 1128, 665],
 ];
 
 function leaf([x, y, tipX, tipY]: Blade): Region {
@@ -182,6 +183,10 @@ export function createBreeze(
   geometry.setAttribute("position", plane.attributes.position);
   const mesh = new T.Mesh(geometry, material);
   mesh.frustumCulled = false;
+  const scene = new T.Scene();
+  scene.add(mesh);
+  const butterflies = garden === "day" ? createButterflies() : undefined;
+  if (butterflies) scene.add(butterflies.group);
   const camera = new T.Camera();
   const narrow = matchMedia("(max-aspect-ratio: 6/5)");
 
@@ -213,6 +218,7 @@ export function createBreeze(
     geometry.instanceCount = parts.length;
     uniforms.size.value.set(w, h);
     uniforms.frameHeight.value = h + extra;
+    butterflies?.fit(w, h + extra);
     // A picture source change can also change the texture dimensions.
     // WebGL storage cannot be resized in place.
     uniforms.art.value?.dispose();
@@ -248,7 +254,8 @@ export function createBreeze(
       uniforms.gust.value += speed * dt;
       uniforms.lag.value += (uniforms.gust.value - uniforms.lag.value) * dt * 4;
       uniforms.time.value = time;
-      renderer.render(mesh, camera);
+      butterflies?.draw(time);
+      renderer.render(scene, camera);
     },
     dispose() {
       image.removeEventListener("load", fit);
@@ -258,6 +265,7 @@ export function createBreeze(
       plane.dispose();
       uniforms.art.value?.dispose();
       uniforms.shore.value?.dispose();
+      butterflies?.dispose();
       material.dispose();
       renderer.dispose();
       canvas.width = 0;

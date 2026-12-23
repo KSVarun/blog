@@ -124,7 +124,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=4`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=5`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -139,8 +139,13 @@ for (const [pathname, expected] of [
     assert.match(main, /class="garden-motion"/);
     assert.match(main, /class="temple-lamps"/);
     assert.equal((main.match(/class="diya"/g) || []).length, 2);
-    assert.doesNotMatch(main, /step-lamps|floating-lamps|butterflies/);
-    assert.equal(main.includes('class="firefly"'), garden !== "day");
+    assert.doesNotMatch(main, /step-lamps|floating-lamps/);
+    const fireflies = main.match(/<i class="firefly"[^>]*>/g) || [];
+    assert.equal(fireflies.length > 0, garden !== "day");
+    if (fireflies.length) {
+      const delays = fireflies.map(light => light.match(/animation-delay:([^;]+)/)?.[1]);
+      assert(new Set(delays).size > 1, "Fireflies have staggered flight and glow timings");
+    }
     assert.doesNotMatch(html, /<header\b/);
     const letters = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/letters.svg"), "utf8");
     const ids = [...main.matchAll(/letters\.svg#([\w-]+)/g)].map(match => match[1]);

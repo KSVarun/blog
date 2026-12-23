@@ -1,8 +1,7 @@
 import * as T from "three";
 import type { Garden } from "./garden";
 
-// Shorelines in print coordinates. Keep the foreground leaves, rocks, lilies
-// and butterflies out of the moving surface, including the water between pads.
+// Trace the banks in print coordinates so the lily pads and rocks stay still.
 const shores = {
   night: {
     banks: `
@@ -33,14 +32,9 @@ const shores = {
       M1260 647 L1489 647 L1459 682 L1514 688 L1549 693 L1597 698
       L1672 706 L1671 756 L1637 765 L1617 775 L1585 775 L1545 811
       L1544 825 Q1524 806 1490 809 L1506 793 L1470 787 L1451 762
-      L1412 766 L1394 745 L1368 770 L1350 767 L1327 744 L1304 740
+      L1412 766 L1394 780 L1368 770 L1350 767 L1327 744 L1304 740
       L1320 721 L1281 719 L1281 695 L1264 679 Z`,
-    still: [
-      [334, 713, 22, 23],
-      [377, 678, 21, 23],
-      [1339, 695, 19, 23],
-      [1382, 759, 25, 22],
-    ],
+    still: [],
   },
   blue: {
     banks: `
@@ -64,16 +58,24 @@ const shores = {
   },
 };
 
-// In portrait, the river meets the bottom riser beneath the couple.
-const steps = `M268 1440 Q287 1455 295 1486 L267 1476 L214 1491
-  L189 1510 Q260 1510 286 1548 Q231 1528 202 1552 Q231 1550 261 1588
+// The peacocks' perches change the width of the top of each portrait inlet.
+const steps = {
+  day: "M235 1440 Q244 1450 264 1467 Q205 1451 176 1516",
+  night: "M221 1440 Q231 1455 231 1483 Q178 1465 182 1499 L189 1510",
+  blue: "M285 1440 Q289 1451 296 1469 Q199 1460 186 1516",
+};
+const waterEdge = `Q246 1510 273 1548 Q231 1528 202 1552 Q231 1550 261 1588
   Q225 1576 220 1600 L227 1620 L199 1643 Q248 1652 257 1690
   L244 1716 Q320 1705 334 1774 Q310 1757 277 1766 L299 1819
   Q326 1836 329 1870 L513 1870 Q514 1817 548 1792 Q519 1805 510 1820
   Q534 1759 588 1750 L575 1715 L564 1711 Q583 1664 605 1658
   L590 1621 L615 1598 Q587 1607 578 1616 Q584 1580 614 1569
-  L565 1566 L582 1526 L548 1549 Q547 1498 593 1473 L579 1473
-  L594 1440 Z`;
+  L565 1566 L582 1526 L543 1547 Q559 1507 606 1489`;
+const opposite = {
+  day: "Q605 1463 621 1440 Z",
+  night: "Q591 1450 624 1440 Z",
+  blue: "L574 1487 Q563 1462 574 1440 Z",
+};
 
 export const waterline = { tall: 1440, wide: 640 };
 // On tablets both side channels fall outside the crop. Extend the reflection
@@ -88,7 +90,9 @@ export function riverMask(garden: Garden, tall: boolean) {
   const ctx = canvas.getContext("2d")!;
   ctx.translate(0, -top);
   const { banks, still } = shores[garden];
-  const shoreline = new Path2D(tall ? steps : banks);
+  const shoreline = new Path2D(
+    tall ? steps[garden] + waterEdge + opposite[garden] : banks
+  );
   ctx.fill(shoreline);
   if (!tall) {
     ctx.globalCompositeOperation = "destination-out";

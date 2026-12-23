@@ -91,10 +91,70 @@
 }
 .moonlit .firefly {
   position: absolute;
-  width: clamp(1.5px, 0.29cqh, 3.5px);
+  width: clamp(1.7px, 0.32cqh, 3.5px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: #fffbb0;
   box-shadow: 0 0 3px 1px #ffd756, 0 0 9px 3px #dafa466b;
   opacity: 0.48;
+  --dx-fly: 3.8cqh;
+  --dy-fly: 2.9cqh;
+  animation: firefly-flight ease-in-out infinite,
+    firefly-glow ease-in-out infinite;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .firefly[data-wide] {
+    display: none;
+  }
+}
+.moonlit .firefly:nth-of-type(3n) {
+  --dx-fly: -2.5cqh;
+  --dy-fly: 4.1cqh;
+}
+.moonlit .firefly:nth-of-type(4n) {
+  --dx-fly: 2.1cqh;
+  --dy-fly: -2.4cqh;
+  width: clamp(1.2px, 0.21cqh, 2.8px);
+}
+@keyframes firefly-flight {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  23% {
+    transform: translate(var(--dx-fly), calc(-0.72 * var(--dy-fly)));
+  }
+  44% {
+    transform: translate(calc(0.55 * var(--dx-fly)), var(--dy-fly));
+  }
+  69% {
+    transform: translate(
+      calc(-0.65 * var(--dx-fly)),
+      calc(0.5 * var(--dy-fly))
+    );
+  }
+  88% {
+    transform: translate(
+      calc(-0.24 * var(--dx-fly)),
+      calc(-0.64 * var(--dy-fly))
+    );
+  }
+}
+@keyframes firefly-glow {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  27% {
+    opacity: 0.95;
+  }
+  51% {
+    opacity: 0.42;
+  }
+  64% {
+    opacity: 0.55;
+  }
+  83% {
+    opacity: 0.08;
+  }
 }
