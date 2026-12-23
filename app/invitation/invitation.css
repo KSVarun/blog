@@ -1,0 +1,463 @@
+html:has(.garden) {
+  scrollbar-gutter: auto;
+}
+.garden {
+  position: fixed;
+  inset: 0;
+  background: #070a22;
+  color: #ffedbc;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+}
+.garden:before {
+  content: "";
+  position: absolute;
+  inset: -35px;
+  background: linear-gradient(#0b0e3bd4, #070a22e6),
+    url(/moonlit-garden/garden.webp) center/cover;
+  filter: blur(24px);
+  z-index: -1;
+}
+.garden .stage {
+  position: relative;
+  min-height: 0;
+  align-self: center;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.garden .scene {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.garden canvas {
+  display: block;
+}
+.garden nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 0 max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #080a23);
+}
+.garden nav > * {
+  box-sizing: border-box;
+  border: 1px solid #ffdd9966;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  width: min(35vw, 158px);
+  border-radius: 30px;
+  font: 16px/1.2 "Kannada Sangam MN", sans-serif;
+  color: inherit;
+  background: #111434a8;
+  text-decoration: none;
+  cursor: pointer;
+}
+.garden nav button {
+  width: 44px;
+  font-size: 24px;
+}
+.garden nav > *:hover {
+  background: #564568;
+}
+.garden .card {
+  height: min(150cqw, 100cqh);
+  width: min(100cqw, 66.66667cqh);
+  position: absolute;
+  inset: 0;
+  aspect-ratio: 2/3;
+  margin: auto;
+}
+.garden .card img {
+  height: 100%;
+  width: 100%;
+}
+.garden .stage:has(.scene:not(.settled) canvas) img {
+  opacity: 0;
+}
+.garden .venue {
+  position: absolute;
+  inset: 41% 20.5% 50.45%;
+  border-radius: 15px;
+  z-index: 1;
+}
+.garden .venue:focus-visible,
+.garden .venue:hover {
+  outline: 2px solid #913d60;
+}
+.garden nav svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.garden nav button:disabled {
+  display: none;
+}
+.garden .map-qr {
+  position: absolute;
+  inset: 80.7% 4.7% 3.4% 74.6%;
+  z-index: 1;
+  border-radius: 8px;
+}
+.garden .map-qr:focus-visible {
+  outline: 3px solid white;
+}
+.garden .gates {
+  display: none;
+}
+.garden .scene:not(.opened):has(canvas) .gates {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: min(150vw, 100%);
+  aspect-ratio: 2/3;
+  z-index: 2;
+  perspective: 1000px;
+  width: min(100%, 66.66667cqh);
+  max-width: 100%;
+  overflow: hidden;
+}
+.garden .gates div {
+  width: 50%;
+  height: 100%;
+  background: url(/moonlit-garden/gates.svg) left center/200% 100%;
+  transform-origin: left;
+  transform: rotateY(calc(-1 * var(--angle)));
+  backface-visibility: hidden;
+}
+.garden .gates div + div {
+  background-position: right center;
+  transform-origin: right;
+  transform: rotateY(var(--angle));
+}
+/* Keep the illustration behind the doors until they swing clear. */
+.garden .scene:not(.opened) canvas {
+  clip-path: inset(max(0px, 50% - 75cqw) max(0px, 50% - 33.3333cqh));
+}
+.garden .stage {
+  container-type: size;
+}
+.garden .theatre {
+  position: absolute;
+  inset: 16% 0 12%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.garden.storytelling .theatre {
+  visibility: visible;
+}
+.garden.storytelling .card {
+  visibility: hidden;
+}
+.garden:not(.storytelling) .card {
+  animation: unveil 0.6s ease-out;
+}
+.garden .card[aria-hidden="true"] a {
+  visibility: hidden;
+}
+.garden-design .skip {
+  background: #0c0c28be;
+  color: white;
+}
+.garden .stage:not(:has(canvas)) .card {
+  animation: unveil 0.45s 0.35s both;
+}
+.garden .story .interact:active {
+  cursor: grabbing;
+}
+.garden.storytelling {
+  color: var(--ink);
+}
+.garden.storytelling:before {
+  inset: 0;
+  filter: none;
+  background: var(--sky);
+}
+.garden.storytelling nav {
+  background: transparent;
+}
+.garden.storytelling nav > * {
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  background: transparent;
+}
+.garden.storytelling nav > *:hover {
+  background: #ffffff14;
+}
+.garden .story,
+.garden .interact {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.garden .story {
+  text-align: center;
+}
+.garden .interact {
+  cursor: pointer;
+  touch-action: pinch-zoom;
+}
+.garden .interact:focus-visible {
+  outline-offset: -6px;
+}
+.garden .words {
+  position: absolute;
+  top: 10%;
+  width: 100%;
+  padding: 0 18px;
+  pointer-events: none;
+  animation: unveil 0.65s ease both;
+}
+.garden .words p {
+  font: 500 clamp(10px, 1.55cqh, 15px) / 1.5 system-ui;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.garden .words h1 {
+  font: normal clamp(25px, min(7vw, 5.6cqh), 60px) / 1.45 Georgia, serif;
+  letter-spacing: -0.025em;
+  margin-top: 8px;
+  text-wrap: balance;
+}
+.garden .words h1[lang="kn"] {
+  font-family: "Kannada Sangam MN", "Noto Serif Kannada", sans-serif;
+  letter-spacing: 0;
+}
+.garden .steps {
+  position: absolute;
+  bottom: 1.6%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.garden .advance {
+  padding: 0 24px;
+  height: 48px;
+  border: 1px solid var(--accent);
+  border-radius: 30px;
+  color: var(--ink);
+  font: italic 18px Georgia, serif;
+  transition: background 0.2s;
+}
+.garden .advance span {
+  display: inline-block;
+  margin-left: 14px;
+  transition: transform 0.3s;
+}
+.garden .advance:hover span {
+  transform: translateX(5px);
+}
+.garden .advance:hover {
+  background: #ffffff15;
+}
+.garden .pages {
+  display: flex;
+  justify-content: center;
+}
+.garden .pages button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.garden .pages button:before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.32;
+}
+.garden .pages button[aria-current]:before {
+  opacity: 1;
+}
+.garden .tilt,
+.garden .skip,
+.garden .notice {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  font: 13px/1.4 system-ui;
+  letter-spacing: 0.02em;
+  z-index: 3;
+  padding: 12px 15px;
+  border-radius: 22px;
+}
+.garden .skip {
+  right: 12px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.garden .tilt {
+  left: 12px;
+  border: 1px solid #ffffff40;
+  background: #0c0c2866;
+  color: white;
+}
+.garden .tilt[aria-pressed="true"] {
+  background: #ffedbc;
+  color: #10122d;
+}
+.garden .notice {
+  left: 50%;
+  transform: translateX(-50%);
+  background: #090820;
+  color: white;
+  width: max-content;
+  max-width: 90%;
+}
+.rings-design {
+  --ink: #fff0d7;
+  --accent: #ffcb8d;
+  --sky: radial-gradient(
+    ellipse at 48% 44%,
+    #943947 0%,
+    #521628 38%,
+    #230a18 75%,
+    #150810
+  );
+}
+.rings-design .theatre:before,
+.lotus-design .theatre:before {
+  content: "";
+  position: absolute;
+  inset: 4% 0;
+  margin: auto;
+  aspect-ratio: 1;
+  width: min(84vw, 54cqh);
+  border-radius: 50%;
+  border: 1px solid #ffdb9b45;
+  box-shadow: 0 0 0 8px #ffffff06, 0 0 0 9px #ffdb9b1a, 0 0 0 41px #ffffff03;
+  z-index: -1;
+}
+.rings-design .words h1 {
+  font-style: italic;
+}
+.lotus-design {
+  --ink: #ffeddd;
+  --accent: #ffbeac;
+  --sky: radial-gradient(
+    ellipse at 50% 44%,
+    #326466 0%,
+    #143c48 43%,
+    #071925 84%
+  );
+}
+.lotus-design .theatre:before {
+  background: radial-gradient(circle at 50% 30%, #ffe2a355, transparent 68%);
+  border: none;
+  box-shadow: none;
+}
+.lotus-design .theatre:after {
+  content: "";
+  position: absolute;
+  inset: 58% 0 -10%;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse 55% 8% at 50% 0%,
+    #95efe711 0%,
+    transparent 2%,
+    transparent 24%
+  );
+  mask-image: linear-gradient(transparent, #000 33%, transparent);
+}
+.stars-design {
+  --ink: #e8faff;
+  --accent: #86e2ff;
+  --sky: radial-gradient(ellipse at 40% 52%, #1e2956, #0a102b 49%, #050617 89%);
+}
+.stars-design.storytelling:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 68% 18%, #fff8 0.7px, transparent 1px) 0
+      0/79px 93px,
+    radial-gradient(circle at 22% 14%, #8aceffa6 0.8px, transparent 1.4px) 0 0/111px
+      151px;
+  z-index: -1;
+  opacity: 0.58;
+}
+.stars-design .advance {
+  font: 13px system-ui;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 5px;
+}
+.book-design {
+  --ink: #3c2c1d;
+  --accent: #7b4c2d;
+  --sky: radial-gradient(ellipse at 56% 38%, #fff6e5 0%, #ead4b1 67%, #cfab80);
+}
+.book-design .theatre {
+  filter: drop-shadow(9px 18px 11px #4b290956);
+}
+.book-design .advance {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-height: 620px) {
+  .garden .words {
+    top: 3%;
+    width: 70%;
+    left: 15%;
+  }
+  .garden .words p {
+    display: none;
+  }
+  .garden .words h1 {
+    font-size: clamp(17px, 5cqh, 26px);
+    margin: 0;
+  }
+  .garden .steps {
+    bottom: 1%;
+  }
+  .garden .pages {
+    display: none;
+  }
+  .garden .theatre {
+    inset: 10% 0 15%;
+  }
+  .garden .advance {
+    height: 40px;
+    font-size: 15px;
+  }
+  .garden .skip,
+  .garden .tilt {
+    font-size: 11px;
+    padding: 9px;
+    top: 4px;
+  }
+  .garden nav {
+    padding: 6px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden .stage .card,
+  .garden .stage:not(:has(canvas)) .card {
+    animation: none;
+  }
+}

@@ -78,10 +78,14 @@ export default function App() {
         <script></script>
       </head>
       <body className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-        <Container>
-          <Header />
+        {/^\/engagement(?:\/|$)/i.test(location.pathname) ? (
           <Outlet />
-        </Container>
+        ) : (
+          <Container>
+            <Header />
+            <Outlet />
+          </Container>
+        )}
         <ScrollRestoration />
         <Scripts />
         <LiveReload />

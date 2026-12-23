@@ -105,3 +105,18 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
     assert.equal(buffer.readUInt32BE(20), 630);
   }
 });
+
+for (const suffix of ["", "/book", "/lotus", "/rings", "/stars"]) {
+  const route = "/engagement" + suffix;
+  test(route + " serves a complete invitation without JavaScript", async () => {
+    const { html, status } = await request(route);
+    assert.equal(status, 200);
+    assert.match(html, /<main class="garden [a-z]+-design" lang="kn">/);
+    assert.match(html, /src="\/moonlit-garden\/card.webp"/);
+    assert.match(html, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall/);
+    assert.match(html, /href="\/moonlit-garden\/engagement.ics"/);
+    assert.match(html, /ಮಧ್ಯಾಹ್ನ 12/);
+    assert.ok(html.includes('href="https://www.varunks.xyz' + route + '"'));
+    assert.doesNotMatch(html, /<header\b/);
+  });
+}
