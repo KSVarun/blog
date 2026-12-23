@@ -6,7 +6,7 @@ import styles from "./invitation.css";
 
 const venue =
   "https://www.google.com/maps/place/Vismay+Party+Hall/data=!4m2!3m1!1s0x3bae3dc3df211e85:0x7e007d939535ce82";
-const title = "ವರುಣ್ ಕೆ. ಎಸ್. ಮತ್ತು ಸುಷ್ಮಾ ಎಸ್. • ನಿಶ್ಚಿತಾರ್ಥದ ಆಮಂತ್ರಣ";
+const title = "ವರುಣ್ ಮತ್ತು ಸುಷ್ಮಾ • ನಿಶ್ಚಿತಾರ್ಥದ ಆಮಂತ್ರಣ";
 const details =
   "15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ • ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು";
 
@@ -17,8 +17,8 @@ export const meta: MetaFunction = ({ location }) => [
     title,
     description: details,
     image: /\/green\/?$/.test(location.pathname)
-      ? "/moonlit-garden/green-card.webp"
-      : "/moonlit-garden/card.webp?v=2",
+      ? "/moonlit-garden/green-card.webp?v=2"
+      : "/moonlit-garden/card.webp?v=3",
     imageAlt: title,
   }),
   { name: "robots", content: "noindex" },
@@ -60,9 +60,13 @@ function InvitationText() {
       </div>
       <svg viewBox="0 0 768 1152" aria-hidden="true">
         <Ink line="title" count={10} delay={250} />
-        <Ink line="varun" count={8} delay={510} />
+        <g transform="translate(100.24 0)">
+          <Ink line="varun" count={3} delay={510} />
+        </g>
         <Ink line="and" delay={770} />
-        <Ink line="sushma" count={5} delay={910} />
+        <g transform="translate(59.16 0)">
+          <Ink line="sushma" count={2} delay={910} />
+        </g>
         <Ink line="blessing" delay={1120} />
         <Ink line="date" delay={1220} />
       </svg>
