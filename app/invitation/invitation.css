@@ -38,7 +38,6 @@ html:has(.moonlit) {
 }
 .moonlit .vista,
 .moonlit .scenery,
-.moonlit .butterflies,
 .moonlit .moon {
   position: absolute;
   inset: 0;
@@ -48,14 +47,6 @@ html:has(.moonlit) {
   top: -0.6cqh;
   bottom: auto;
   height: var(--height);
-  transform-origin: 50% 30%;
-  transition: transform 1.65s cubic-bezier(0.22, 0.75, 0.25, 1);
-}
-.moonlit[data-screen="rings"] .vista {
-  transform: scale(1.035);
-}
-.moonlit .scenery {
-  transform: translate(calc(var(--dx) * -0.45cqh), calc(var(--dy) * -0.45cqh));
 }
 .moonlit .print {
   position: absolute;
@@ -94,60 +85,7 @@ html:has(.moonlit) {
   left: 50%;
   right: auto;
   container-type: size;
-  transform: translate(
-    calc(-50% + var(--dx) * 0.5cqh),
-    calc(var(--dy) * 0.5cqh)
-  );
-}
-.moonlit .butterflies {
-  pointer-events: none;
-  color: #e5e1cf;
-  transform: translate(calc(var(--dx) * 1.5cqh), calc(var(--dy) * 1cqh));
-}
-.moonlit[data-garden="day"] .butterflies {
-  color: #ffa532;
-}
-.moonlit .butterflies svg {
-  position: absolute;
-  width: clamp(16px, 3.3cqh, 42px);
-  top: 62%;
-  left: max(6%, 50% - 51cqh);
-  animation: drift 7s infinite ease-in-out;
-}
-.moonlit .butterflies svg:last-child {
-  top: 55%;
-  left: auto;
-  right: max(8%, 50% - 48cqh);
-  animation: drift 9s -4s infinite ease-in-out reverse;
-}
-.moonlit .wing {
-  animation: flutter 0.32s ease-in-out infinite alternate;
-}
-.moonlit .butterflies svg:last-child .wing {
-  animation-duration: 0.24s;
-}
-@keyframes flutter {
-  from {
-    transform: rotateY(5deg);
-  }
-  to {
-    transform: rotateY(72deg);
-  }
-}
-@keyframes drift {
-  0%,
-  100% {
-    transform: rotate(22deg);
-  }
-  34% {
-    transform: translate(4cqh, -4cqh) rotate(38deg);
-  }
-  60% {
-    transform: translate(2cqh, -7cqh) rotate(-28deg);
-  }
-  84% {
-    transform: translate(-1cqh, -2cqh) rotate(-12deg);
-  }
+  transform: translateX(-50%);
 }
 .moonlit .overture {
   position: absolute;
@@ -311,9 +249,6 @@ html:has(.moonlit) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .moonlit .butterflies {
-    display: none;
-  }
   .moonlit * {
     animation: none !important;
     transition: none !important;

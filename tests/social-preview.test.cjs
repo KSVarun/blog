@@ -124,7 +124,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=2`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=3`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -137,10 +137,10 @@ for (const [pathname, expected] of [
     assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
     assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav|glimmers/);
     assert.match(main, /class="garden-motion"/);
-    assert.match(main, /class="step-lamps"/);
-    assert.match(main, /class="landing-lamps"/);
+    assert.match(main, /class="temple-lamps"/);
+    assert.equal((main.match(/class="diya"/g) || []).length, 2);
+    assert.doesNotMatch(main, /step-lamps|floating-lamps|butterflies/);
     assert.equal(main.includes('class="firefly"'), garden !== "day");
-    assert.equal(main.includes('class="floating-lamps"'), garden !== "day");
     assert.doesNotMatch(html, /<header\b/);
     const letters = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/letters.svg"), "utf8");
     const ids = [...main.matchAll(/letters\.svg#([\w-]+)/g)].map(match => match[1]);

@@ -1,133 +1,96 @@
 import * as T from "three";
 import type { Garden } from "./garden";
 
-// Source-pixel landmarks in the six prints. Head centers include the beak.
-// The temple and pavilion scenes have different neck lengths and garment positions.
-type Heads = [number, number, number, number];
-const heads: Record<Garden, { sparrows: Heads; peacocks: Heads }[]> = {
-  day: [
-    { sparrows: [602, 70, 1173, 151], peacocks: [618, 677, 1044, 679] },
-    { sparrows: [145, 275, 732, 448], peacocks: [202, 1204, 636, 1213] },
-  ],
-  night: [
-    { sparrows: [596, 71, 1100, 183], peacocks: [676, 687, 997, 684] },
-    { sparrows: [140, 291, 747, 443], peacocks: [214, 1165, 609, 1194] },
-  ],
-  blue: [
-    { sparrows: [603, 45, 1090, 179], peacocks: [656, 629, 1016, 633] },
-    { sparrows: [139, 280, 736, 440], peacocks: [230, 1040, 612, 1047] },
-  ],
-};
-
 const enum Part {
-  Sparrow,
-  Peacock,
   Silk,
   Coat,
-  Branch,
-  Blossom,
+  Leaf,
+  Water,
 }
-// Each relief has a center, half-extents, and a hinge direction. Only the
-// articulated regions are drawn. The rest of the print stays on the page.
-type Region = [Part, number, number, number, number, number];
+type Region = [
+  kind: Part,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  angle: number
+];
+
+// Each segment follows one blade, from the end of its stem to the tip.
+// The narrow moving portion stops well short of the supporting branch.
+type Blade = [number, number, number, number];
+const portrait: Blade[] = [
+  [321, 286, 323, 340],
+  [375, 257, 377, 307],
+  [406, 278, 409, 327],
+  [568, 282, 541, 329],
+  [586, 283, 591, 336],
+  [705, 352, 688, 408],
+  [83, 517, 111, 581],
+  [692, 496, 646, 542],
+  [716, 493, 693, 544],
+];
+const landscape: Blade[] = [
+  [44, 95, 68, 176],
+  [199, 39, 217, 121],
+  [422, 12, 431, 87],
+  [452, 319, 463, 391],
+  [562, 246, 594, 291],
+  [1215, 319, 1222, 376],
+  [1277, 109, 1275, 170],
+  [1489, 81, 1456, 142],
+  [1072, 223, 1049, 263],
+  [1165, 620, 1122, 673],
+];
+
+function leaf([x, y, tipX, tipY]: Blade): Region {
+  const dx = tipX - x,
+    dy = tipY - y;
+  const length = Math.hypot(dx, dy);
+  return [
+    Part.Leaf,
+    x + dx * 0.69,
+    y + dy * 0.69,
+    length * 0.36,
+    length * 0.58,
+    Math.atan2(-dx, dy),
+  ];
+}
+
 function regions(garden: Garden, tall: boolean): Region[] {
-  const { sparrows: s, peacocks: p } = heads[garden][Number(tall)];
-  const large = garden === "blue";
-  const scale = tall ? 1.24 : 1;
-  const neck = (large ? 1.25 : 1) * scale;
-  const parts: Region[] = [];
-  for (const i of [0, 2]) {
-    const side = i === 0 ? 1 : -1;
-    parts.push(
-      [
-        Part.Sparrow,
-        s[i] - side * 11,
-        s[i + 1] + 5,
-        52 * scale,
-        39 * scale,
-        side,
-      ],
-      [Part.Peacock, p[i], p[i + 1] + 10, 47 * neck, 62 * neck, side]
-    );
-  }
   if (tall) {
-    parts.push(
-      [Part.Silk, 318, 1294, 82, 136, -1],
-      [Part.Coat, 475, large ? 1213 : 1250, 70, 76, 1]
-    );
-  } else {
-    parts.push(
-      [Part.Silk, 752, 825, 63, 103, -1],
-      [Part.Coat, 872, 776, 52, 56, 1]
-    );
+    return [
+      [Part.Silk, 318, 1294, 82, 136, 0],
+      [Part.Coat, 475, garden === "blue" ? 1213 : 1250, 70, 76, 0],
+      ...portrait.map(leaf),
+    ];
   }
-
-  // The hanging racemes bend from the stem. Leaf clusters on the borders
-  // reach up from below and respond a little later than the overhead boughs.
-  const flowers = tall
-    ? [
-        [122, 441],
-        [755, 580],
-        [103, 101],
-        [624, 84],
-        [392, 93],
-        [72, 747],
-        [716, 876],
-      ]
-    : [
-        [81, 324],
-        [168, 262],
-        [270, 192],
-        [410, 406],
-        [598, 201],
-        [1084, 299],
-        [1193, 462],
-        [1363, 218],
-        [1460, 248],
-        [1575, 307],
-      ];
-  for (const [x, y] of flowers) parts.push([Part.Blossom, x, y, 58, 96, 1]);
-
-  const leaves = tall
-    ? [
-        [56, 173],
-        [290, 228],
-        [510, 229],
-        [708, 193],
-        [793, 353],
-        [135, 898],
-        [721, 965],
-        [59, 1061],
-        [781, 1090],
-        [738, 1294],
-        [105, 1480],
-        [771, 1545],
-        [117, 1744],
-        [720, 1730],
-      ]
-    : [
-        [83, 70],
-        [270, 70],
-        [444, 68],
-        [729, 46],
-        [943, 44],
-        [1162, 70],
-        [1400, 76],
-        [1588, 94],
-        [477, 321],
-        [1205, 337],
-        [496, 586],
-        [1140, 579],
-        [90, 807],
-        [1512, 810],
-        [539, 872],
-        [1120, 863],
-        [300, 607],
-        [1389, 617],
-      ];
-  for (const [x, y] of leaves)
-    parts.push([Part.Branch, x, y, 110, 96, y < 385 ? 1 : -1]);
-  return parts;
+  // Only the wide print has open water. Keep ripples inside the banks,
+  // clear of the lilies and butterflies in each of the three scenes.
+  const water =
+    garden === "day"
+      ? [
+          [194, 727, 117, 27],
+          [218, 764, 64, 15],
+          [288, 669, 62, 17],
+          [1520, 732, 108, 26],
+          [1490, 768, 70, 15],
+          [1402, 670, 59, 17],
+        ]
+      : [
+          [115, 720, 65, 14],
+          [229, 765, 64, 15],
+          [341, 714, 43, 10],
+          [1375, 716, 66, 17],
+          [1494, 775, 39, 14],
+          [1576, 716, 74, 13],
+        ];
+  return [
+    [Part.Silk, 752, 825, 63, 103, 0],
+    [Part.Coat, 872, 776, 52, 56, 0],
+    ...landscape.map(leaf),
+    ...water.map(([x, y, rx, ry]): Region => [Part.Water, x, y, rx, ry, 0]),
+  ];
 }
 
 const vertexShader = /* glsl */ `
@@ -136,48 +99,28 @@ const vertexShader = /* glsl */ `
   attribute vec4 bounds;
   attribute vec3 joint;
   varying vec2 sampleUV;
-  varying float shade, edge;
+  varying float shade, edge, glint;
 
   mat2 turn(float angle) {
     float c = cos(angle), s = sin(angle);
     return mat2(c,s,-s,c);
   }
-  // A glance has a quick attack, a pause and a slower release.
-  float glance(float t) {
-    return smoothstep(0.,.28,t) * (1. - smoothstep(.48,1.18,t));
-  }
   void main() {
     vec2 q = position.xy;
     vec2 halfSize = bounds.zw;
     vec2 center = bounds.xy;
-    float part = joint.x, side = joint.y, phase = joint.z;
+    float part = joint.x, phase = joint.z;
+    mat2 axis = turn(joint.y);
+    glint = 0.;
     float r = length(q);
     edge = 1. - smoothstep(.85,.99,r);
     float pin = 1. - smoothstep(.43,.91,r);
     vec2 rest = q * halfSize;
-    sampleUV = vec2(0.,1.) + (center + rest) * vec2(1.,-1.) / size;
+    sampleUV = vec2(0.,1.) + (center + axis * rest) * vec2(1.,-1.) / size;
     vec3 local = vec3(rest, halfSize.x * .3 * max(0., 1. - r*r));
     shade = 1.;
 
-    if (part <= ${Part.Peacock}.) {
-      bool peacock = part == ${Part.Peacock}.;
-      float speed = peacock ? .72 : 1.4;
-      float cycle = speed*time + phase;
-      float t = mod(cycle, 5.9 + .43*side);
-      float look = glance(t) - .65*glance(t-2.3);
-      if (!peacock) look += .55 * glance((t-1.)*2.2);
-      // Yaw and nod about the upper neck, with feet and wing roots at rest.
-      float root = peacock ? .67 : .49;
-      float bend = 1. - smoothstep(.07,root,q.y);
-      vec3 pivot = vec3(0., root*halfSize.y, 0.);
-      local -= pivot;
-      local.xz = turn(side*bend*(.36*look + .085*sin(cycle*3.))) * local.xz;
-      local.xy = turn(side*bend*((peacock ? .16 : .28)*look + .026*sin(cycle*4.))) * local.xy;
-      local += pivot;
-      // The flexible crest follows the turn with a short delay.
-      if (peacock) local.x += (1.-smoothstep(-.62,-.24,q.y)) * (2.*sin(5.*time + phase) + 2.*lag);
-      shade += .07 * look * bend * side * q.x;
-    } else if (part <= ${Part.Coat}.) {
+    if (part <= ${Part.Coat}.) {
       bool sari = part == ${Part.Silk}.;
       float drop = smoothstep(-.84,.43,q.y);
       float wave = time * 3.6 - 3.*q.y + phase;
@@ -191,21 +134,28 @@ const vertexShader = /* glsl */ `
       local.x += halfSize.x*flex*(wind*.175 + .035*sin(wave+fold*.28));
       local.y -= flex*wind*wind*3.;
       shade += flex*.14*(cos(fold+wind)-cos(fold));
-    } else {
-      bool flower = part == ${Part.Blossom}.;
-      float reach = smoothstep(-.8,.72,side*q.y);
-      float travel = time*1.9 - center.x*.004 + phase*.19;
-      float wind = mix(gust,lag,reach) + .45*sin(travel) + .14*sin(travel*2.3);
-      float tilt = side*wind*reach*(flower ? .093 : .072);
-      vec3 pivot = vec3(0.,-side*halfSize.y*.74,0.);
-      local -= pivot;
+    } else if (part == ${Part.Leaf}.) {
+      // Turn the blade about its own stem, with a small twist near the tip.
+      float freeEnd = smoothstep(-.72,.5,q.y);
+      float sway = mix(gust,lag,freeEnd) + .28*sin(time*1.58+phase);
+      float tilt = .052*sway*freeEnd;
+      local.y += halfSize.y*1.19;
       local.xy = turn(tilt)*local.xy;
-      local.yz = turn(tilt*1.4)*local.yz;
-      local += pivot;
-      shade += tilt*.84;
+      local.xz = turn(tilt*1.7)*local.xz;
+      local.y -= halfSize.y*1.19;
+      shade += tilt*.72;
+    } else {
+      // Two slow crossing waves. Shift only the reflection, by less than
+      // one source pixel, and catch a trace of light at the crests.
+      vec2 p = center + rest;
+      float a = p.y*.84 + p.x*.042 + time*1.28;
+      float b = p.y*1.33 - p.x*.065 - time*.83;
+      float slope = .58*sin(a) + .42*cos(b);
+      float fade = 1.-smoothstep(.32,.94,r);
+      sampleUV.y += slope*.82*fade/size.y;
+      glint = .095*fade*smoothstep(.32,1.,slope);
     }
-    // Pin the outside of every surface to the print with a stationary seam.
-    vec2 pixel = center + mix(rest,local.xy,pin);
+    vec2 pixel = center + axis * mix(rest,local.xy,pin);
     shade = mix(1.,shade,pin);
     gl_Position = vec4(pixel/size*vec2(2.,-2.) + vec2(-1.,1.),0.,1.);
   }
@@ -238,9 +188,9 @@ export function createBreeze(
     fragmentShader: `
       uniform sampler2D art;
       varying vec2 sampleUV;
-      varying float shade, edge;
+      varying float shade, edge, glint;
       void main() {
-        gl_FragColor = vec4(texture2D(art, sampleUV).rgb * shade, edge);
+        gl_FragColor = vec4(texture2D(art, sampleUV).rgb * shade + glint, edge);
       }
     `,
   });
@@ -256,10 +206,10 @@ export function createBreeze(
     const { naturalWidth: w, naturalHeight: h } = image;
     const parts = regions(garden, h > w);
     const bounds = parts.flatMap(([, x, y, rx, ry]) => [x, y, rx, ry]);
-    const joints = parts.flatMap(([kind, , , , , side], i) => [
+    const joints = parts.flatMap(([kind, , , , , angle], i) => [
       kind,
-      side,
-      i * 1.73 + 0.35,
+      angle,
+      7.27 + i * 1.73, // Keep the original timing of the two garments.
     ]);
     geometry.dispose();
     geometry.setAttribute(
@@ -298,7 +248,7 @@ export function createBreeze(
         target = Math.random() * 1.9 - 0.95;
         next = time + 1.1 + Math.random() * 2.2;
       }
-      // Damped wind response. The hems and flower tips trail the stems.
+      // Damped wind response. The hems and leaf tips trail the gust.
       speed += (18 * (target - uniforms.gust.value) - 6 * speed) * dt;
       uniforms.gust.value += speed * dt;
       uniforms.lag.value += (uniforms.gust.value - uniforms.lag.value) * dt * 4;

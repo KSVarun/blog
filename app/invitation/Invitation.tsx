@@ -23,7 +23,7 @@ export const meta: MetaFunction<typeof loader> = ({ location, data }) => [
     pathname: location.pathname,
     title,
     description: details,
-    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp?v=2`,
+    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp?v=3`,
     imageAlt: title,
   }),
   { name: "robots", content: "noindex" },
@@ -100,43 +100,6 @@ function InvitationText() {
         </svg>
       </a>
     </section>
-  );
-}
-
-function Butterflies() {
-  return (
-    <div className="butterflies" aria-hidden="true">
-      {["left", "right"].map((side) => (
-        <svg key={side} viewBox="-32 -26 64 52">
-          {[-1, 1].map((sign) => (
-            <g key={sign} transform={`scale(${sign} 1)`}>
-              <g className="wing" stroke="#30202a" fill="currentColor">
-                <path
-                  strokeWidth="2.5"
-                  d="M1 1Q8 -16 27 -22C34 -23 27 -2 18 2C27 8 17 26 8 19Q1 16 1 1Z"
-                />
-                <path
-                  fill="none"
-                  d="M17 2L1 1L25 -17M1 1L14 17M1 1L26 -6M1 1L18 9"
-                />
-                <path
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeDasharray="2 4"
-                  d="M28 -19Q28 -10 23 -6M18 9Q17 15 12 18"
-                />
-              </g>
-            </g>
-          ))}
-          <ellipse rx="1.6" ry="10" cy="4" fill="#30202a" />
-          <path
-            d="M0 -4Q-1 -10 -5 -13M0 -4Q1 -10 5 -13"
-            fill="none"
-            stroke="#30202a"
-          />
-        </svg>
-      ))}
-    </div>
   );
 }
 
@@ -312,7 +275,6 @@ export default function Invitation() {
             <GardenLights day={garden === "day"} />
           </div>
         </div>
-        <Butterflies />
         <div className="moon">
           <div className="overture" aria-hidden="true">
             <canvas ref={canvas} />
