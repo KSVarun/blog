@@ -2,6 +2,7 @@ const SITE_URL = "https://www.varunks.xyz";
 
 interface SocialMetaOptions {
   pathname: string;
+  lang?: string;
   title?: string;
   description?: string;
   image?: string;
@@ -9,14 +10,16 @@ interface SocialMetaOptions {
   type?: "website" | "article";
 }
 
-export function getCanonicalUrl(pathname: string) {
+export function getCanonicalUrl(pathname: string, lang?: string) {
   const url = new URL(SITE_URL);
   url.pathname = pathname.replace(/\/+$/, "") || "/";
+  if (lang) url.searchParams.set("lang", lang);
   return url.href;
 }
 
 export function getSocialMeta({
   pathname,
+  lang,
   title = "A blog by Varun KS",
   description = "A blog about the stuff I find interesting",
   image = "/social/blog.png",
@@ -30,7 +33,7 @@ export function getSocialMeta({
     { name: "description", content: description },
     { property: "og:site_name", content: "A blog by Varun KS" },
     { property: "og:type", content: type },
-    { property: "og:url", content: getCanonicalUrl(pathname) },
+    { property: "og:url", content: getCanonicalUrl(pathname, lang) },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:image", content: imageUrl },

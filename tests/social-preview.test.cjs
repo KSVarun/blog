@@ -124,7 +124,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=5`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=6`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -154,7 +154,50 @@ for (const [pathname, expected] of [
     ]);
     for (const id of ids) assert.ok(letters.includes('id="' + id + '"'), id);
   });
+
+  for (const lang of ["en", "kn"]) {
+    test(`${pathname}?lang=${lang} localizes the invitation and share preview`, async () => {
+      const { html, head, meta } = await render(`${pathname}?utm_source=shared&lang=${lang}`);
+      const main = html.match(/<main.*?<\/main>/s)[0];
+      const garden = main.match(/data-garden="(\w+)"/)[1];
+      if (expected === "auto") assert.match(garden, /^(day|night)$/);
+      else assert.equal(garden, expected);
+      const url = `https://www.varunks.xyz${pathname}?lang=${lang}`;
+      assert.equal(meta.get("og:url"), url);
+      assert(head.includes(`<link rel="canonical" href="${url}"`));
+      assert(html.includes(`<html lang="${lang}"`));
+      assert(main.includes(`lang="${lang}"`));
+      const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
+      assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=6`);
+      assert.equal(meta.get("twitter:image"), meta.get("og:image"));
+      assert.equal(meta.get("twitter:title"), meta.get("og:title"));
+      assert.equal((main.match(/class="diya"/g) || []).length, 2);
+      assert.equal((main.match(/<a /g) || []).length, 1);
+      assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
+      if (lang === "en") {
+        assert.match(meta.get("og:title"), /Varun and Sushma/);
+        assert.match(meta.get("description"), /15 February 2027 • 12 noon • Vismay Party Hall, Vijayanagar, Bengaluru/);
+        assert.doesNotMatch(main, /[\u0C80-\u0CFF]|letters\.svg/);
+        const lettering = main.match(/<svg.*?<\/svg>/s)[0].replace(/<[^>]+>/g, "");
+        assert.match(lettering, /Varun.*Sushma.*15 February 2027 • 12 noon/);
+        assert.match(main, /aria-label="Vismay Party Hall, Vijayanagar, Bengaluru — View on Google Maps"/);
+      } else {
+        assert.match(meta.get("og:title"), /ವರುಣ್ ಮತ್ತು ಸುಷ್ಮಾ/);
+        assert.match(main, /letters\.svg#sushma-1/);
+        assert.match(main, /ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ/);
+        assert.doesNotMatch(main, /ENGAGEMENT INVITATION/);
+      }
+    });
+  }
 }
+
+test("unknown languages keep the original Kannada invitation and URL", async () => {
+  const { html, meta } = await render("/engagement/green?lang=other");
+  assert.match(html, /<html lang="kn"/);
+  assert.match(html, /letters\.svg#varun-0/);
+  assert.equal(meta.get("og:url"), "https://www.varunks.xyz/engagement/green");
+});
 
 test("the green garden follows Bengaluru time and its share card matches", async (t) => {
   let now;
@@ -177,6 +220,10 @@ test("previous invitation previews open the two-screen design", async () => {
     const response = await request("/engagement/" + design);
     assert.equal(response.status, 302);
     assert.equal(response.headers.get("location"), "/engagement");
+    for (const lang of ["en", "kn"]) {
+      const localized = await request(`/engagement/${design}?lang=${lang}&utm_source=shared`);
+      assert.equal(localized.headers.get("location"), `/engagement?lang=${lang}`);
+    }
   }
   assert.equal((await request("/engagement/unknown")).status, 404);
 });

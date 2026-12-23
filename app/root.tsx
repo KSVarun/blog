@@ -15,6 +15,7 @@ import postStyles from "./posts.css";
 import { getCanonicalUrl, getSocialMeta } from "./social-meta";
 import styles from "./tailwind.css";
 import { Container, Header } from "./components";
+import { invitationLanguage } from "./invitation/language";
 declare global {
   interface Window {
     dataLayer: any;
@@ -40,6 +41,8 @@ export const meta: MetaFunction = ({ location }) =>
 
 export default function App() {
   const location = useLocation();
+  const invitation = /^\/engagement(?:\/|$)/i.test(location.pathname);
+  const lang = invitation ? invitationLanguage(location.search) : undefined;
   useEffect(() => {
     if (typeof document !== "undefined") {
       const script = document.createElement("script");
@@ -54,12 +57,12 @@ export default function App() {
   }, []);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang ?? (invitation ? "kn" : "en")} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
-        <link rel="canonical" href={getCanonicalUrl(location.pathname)} />
+        <link rel="canonical" href={getCanonicalUrl(location.pathname, lang)} />
         <Links />
         <script
           dangerouslySetInnerHTML={{
@@ -78,7 +81,7 @@ export default function App() {
         <script></script>
       </head>
       <body className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300">
-        {/^\/engagement(?:\/|$)/i.test(location.pathname) ? (
+        {invitation ? (
           <Outlet />
         ) : (
           <Container>

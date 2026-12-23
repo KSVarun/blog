@@ -10,24 +10,51 @@ import lamps from "./lamps.css";
 
 const venue =
   "https://www.google.com/maps/place/Vismay+Party+Hall/data=!4m2!3m1!1s0x3bae3dc3df211e85:0x7e007d939535ce82";
-const title = "ವರುಣ್ ಮತ್ತು ಸುಷ್ಮಾ • ನಿಶ್ಚಿತಾರ್ಥದ ಆಮಂತ್ರಣ";
-const details =
-  "15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ • ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು";
+const copy = {
+  kn: {
+    title: "ವರುಣ್ ಮತ್ತು ಸುಷ್ಮಾ • ನಿಶ್ಚಿತಾರ್ಥದ ಆಮಂತ್ರಣ",
+    blessing: "ತಪ್ಪದೆ ಬಂದು ನಮ್ಮನ್ನು ಹರಸಿ",
+    date: "15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ",
+    hall: "ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್",
+    city: "ವಿಜಯನಗರ, ಬೆಂಗಳೂರು",
+    map: "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ",
+  },
+  en: {
+    title: "Varun and Sushma • Engagement Invitation",
+    blessing: "Please join us and bless our union",
+    date: "15 February 2027 • 12 noon",
+    hall: "Vismay Party Hall",
+    city: "Vijayanagar, Bengaluru",
+    map: "View on Google Maps",
+  },
+};
+type Language = keyof typeof copy;
+
+function details(lang: Language) {
+  const { date, hall, city } = copy[lang];
+  return `${date} • ${hall}, ${city}`;
+}
 
 export const links: LinksFunction = () => [
   { rel: "stylesheet", href: styles },
   { rel: "stylesheet", href: lamps },
 ];
-export const meta: MetaFunction<typeof loader> = ({ location, data }) => [
-  ...getSocialMeta({
-    pathname: location.pathname,
-    title,
-    description: details,
-    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp?v=5`,
-    imageAlt: title,
-  }),
-  { name: "robots", content: "noindex" },
-];
+export const meta: MetaFunction<typeof loader> = ({ location, data }) => {
+  const lang = data?.lang ?? "kn";
+  const { title } = copy[lang];
+  const card = `${data?.garden ?? "blue"}-card${lang === "en" ? "-en" : ""}`;
+  return [
+    ...getSocialMeta({
+      pathname: location.pathname,
+      lang: data?.lang,
+      title,
+      description: details(lang),
+      image: `/moonlit-garden/${card}.webp?v=6`,
+      imageAlt: title,
+    }),
+    { name: "robots", content: "noindex" },
+  ];
+};
 
 // The outlines from the print invitation keep Kannada conjuncts intact.
 // Each group includes the vowel signs and any marks belonging to that sound.
@@ -55,37 +82,111 @@ function Ink({
   );
 }
 
-function InvitationText() {
+function EnglishLettering() {
+  return (
+    <g textAnchor="middle" fill="currentColor">
+      <text
+        x="384"
+        y="150"
+        fontSize="23"
+        letterSpacing="2.5"
+        fill="#95374a"
+        style={{ animationDelay: "250ms" }}
+      >
+        ENGAGEMENT INVITATION
+      </text>
+      {["Varun", "Sushma"].map((name, i) => {
+        const delay = i === 0 ? 510 : 910;
+        return (
+          <text
+            key={name}
+            x="384"
+            y={i === 0 ? 238 : 354}
+            fontSize="88"
+            className="italic"
+            style={{ animationDelay: delay + "ms" }}
+          >
+            {Array.from(name, (letter, j) => (
+              <tspan key={j} style={{ animationDelay: delay + j * 56 + "ms" }}>
+                {letter}
+              </tspan>
+            ))}
+          </text>
+        );
+      })}
+      <g fill="#95374a" style={{ animationDelay: "770ms" }}>
+        <path stroke="#b66c33" strokeWidth="1.5" d="M282 266h69m66 0h69" />
+        <text x="384" y="279" fontSize="39" className="italic">
+          &amp;
+        </text>
+      </g>
+      <text x="384" y="407" fontSize="30" style={{ animationDelay: "1120ms" }}>
+        {copy.en.blessing}
+      </text>
+      <text
+        x="384"
+        y="451"
+        fontSize="32"
+        fontWeight="bold"
+        style={{ animationDelay: "1220ms" }}
+      >
+        {copy.en.date}
+      </text>
+    </g>
+  );
+}
+
+function KannadaLettering() {
+  return (
+    <>
+      <Ink line="title" count={10} delay={250} />
+      <g transform="translate(100.24 0)">
+        <Ink line="varun" count={3} delay={510} />
+      </g>
+      <Ink line="and" delay={770} />
+      <g transform="translate(59.16 0)">
+        <Ink line="sushma" count={2} delay={910} />
+      </g>
+      <Ink line="blessing" delay={1120} />
+      <Ink line="date" delay={1220} />
+    </>
+  );
+}
+
+function InvitationText({ lang }: { lang: Language }) {
+  const { title, blessing, hall, city, map } = copy[lang];
   return (
     <section className="inscription">
       <div className="sr-only">
         <h1>{title}</h1>
-        <p>ತಪ್ಪದೆ ಬಂದು ನಮ್ಮನ್ನು ಹರಸಿ</p>
-        <p>{details}</p>
+        <p>{blessing}</p>
+        <p>{details(lang)}</p>
       </div>
       <svg viewBox="0 0 768 1152" aria-hidden="true">
-        <Ink line="title" count={10} delay={250} />
-        <g transform="translate(100.24 0)">
-          <Ink line="varun" count={3} delay={510} />
-        </g>
-        <Ink line="and" delay={770} />
-        <g transform="translate(59.16 0)">
-          <Ink line="sushma" count={2} delay={910} />
-        </g>
-        <Ink line="blessing" delay={1120} />
-        <Ink line="date" delay={1220} />
+        {lang === "en" ? <EnglishLettering /> : <KannadaLettering />}
       </svg>
       <a
         href={venue}
         target="_blank"
         rel="noreferrer"
-        aria-label="ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು — ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ"
+        aria-label={`${hall}, ${city} — ${map}`}
       >
         <svg viewBox="0 0 384 102" aria-hidden="true">
-          <g transform="translate(-192 -471)">
-            <use href="/moonlit-garden/letters.svg#place" />
-            <use href="/moonlit-garden/letters.svg#city" />
-          </g>
+          {lang === "en" ? (
+            <g textAnchor="middle" fill="currentColor">
+              <text x="192" y="43" fontSize="31" fontWeight="bold">
+                {hall}
+              </text>
+              <text x="192" y="78" fontSize="25">
+                {city}
+              </text>
+            </g>
+          ) : (
+            <g transform="translate(-192 -471)">
+              <use href="/moonlit-garden/letters.svg#place" />
+              <use href="/moonlit-garden/letters.svg#city" />
+            </g>
+          )}
           <g
             fill="none"
             stroke="currentColor"
@@ -105,7 +206,7 @@ function InvitationText() {
 
 type Screen = "loading" | "rings" | "invitation";
 export default function Invitation() {
-  const { garden } = useLoaderData<typeof loader>();
+  const { garden, lang = "kn" } = useLoaderData<typeof loader>();
   const root = useRef<HTMLElement>(null);
   const scenery = useRef<HTMLImageElement>(null);
   const gardenCanvas = useRef<HTMLCanvasElement>(null);
@@ -252,7 +353,7 @@ export default function Invitation() {
       ref={root}
       className="moonlit"
       data-garden={garden}
-      lang="kn"
+      lang={lang}
       data-screen={screen}
     >
       <div className="vista">
@@ -282,7 +383,7 @@ export default function Invitation() {
               15 <span>✦</span> 02 <span>✦</span> 2027
             </div>
           </div>
-          <InvitationText />
+          <InvitationText lang={lang} />
         </div>
       </div>
     </main>

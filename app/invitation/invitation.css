@@ -157,6 +157,9 @@ html:has(.moonlit) {
   height: 100%;
   width: 100%;
 }
+.moonlit .inscription text {
+  font-family: Baskerville, Georgia, "Times New Roman", serif;
+}
 .moonlit .inscription a {
   position: absolute;
   top: 40.88%;
@@ -196,8 +199,17 @@ html:has(.moonlit) {
   }
 }
 .moonlit[data-screen="invitation"] .inscription > svg use,
+.moonlit[data-screen="invitation"][lang="en"] .inscription > svg > g > *,
 .moonlit[data-screen="invitation"] .inscription a {
   animation: ink-in 0.75s cubic-bezier(0.22, 0.7, 0.25, 1) backwards;
+}
+.moonlit[data-screen="invitation"] .inscription tspan {
+  animation: letter-in 0.55s ease-out backwards;
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+  }
 }
 .moonlit[data-screen="invitation"] .inscription a {
   animation-delay: 1.36s;
