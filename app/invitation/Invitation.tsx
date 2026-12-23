@@ -253,11 +253,6 @@ export default function Invitation({ green = false }: { green?: boolean }) {
         <GardenLights />
         <div className="moon">
           <div className="overture" aria-hidden="true">
-            <div className="cipher">
-              <span>V</span>
-              <em>&amp;</em>
-              <span>S</span>
-            </div>
             <canvas ref={canvas} />
             <div className="wedding-date">
               15 <span>✦</span> 02 <span>✦</span> 2027

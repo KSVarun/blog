@@ -126,7 +126,6 @@ html:has(.moonlit) {
   transform: none;
   transition-delay: 0s;
 }
-.moonlit .cipher,
 .moonlit .wedding-date {
   position: absolute;
   width: 100%;
@@ -136,36 +135,14 @@ html:has(.moonlit) {
   font-family: Baskerville, Georgia, serif;
   font-weight: 400;
   font-variant-numeric: lining-nums;
-}
-.moonlit .cipher {
-  top: 13.1%;
-  height: 8%;
-  font-size: 7.8cqh;
-  gap: 1cqh;
-}
-.moonlit .cipher em {
-  color: #944631;
-  font: italic 4.1cqh Baskerville, Georgia, serif;
-}
-.moonlit[data-screen="rings"] .cipher > *,
-.moonlit[data-screen="rings"] .wedding-date {
-  animation: ink-in 0.9s cubic-bezier(0.22, 0.7, 0.25, 1) backwards;
-}
-.moonlit[data-screen="rings"] .cipher em {
-  animation-delay: 0.16s;
-}
-.moonlit[data-screen="rings"] .cipher span:last-child {
-  animation-delay: 0.32s;
-}
-.moonlit[data-screen="rings"] .wedding-date {
-  animation-delay: 0.55s;
-}
-.moonlit .wedding-date {
-  top: 37%;
+  top: 34%;
   height: 4%;
   gap: 1.4cqh;
   font-size: 2.55cqh;
   letter-spacing: 0.14em;
+}
+.moonlit[data-screen="rings"] .wedding-date {
+  animation: ink-in 0.9s cubic-bezier(0.22, 0.7, 0.25, 1) 0.55s backwards;
 }
 .moonlit .wedding-date span {
   font-size: 1.3cqh;
@@ -186,7 +163,7 @@ html:has(.moonlit) {
   width: 69%;
   height: 19%;
   left: 15.5%;
-  top: 19%;
+  top: 16.5%;
   transform: translate(calc(var(--dx) * 1cqh), calc(var(--dy) * 0.55cqh));
 }
 .moonlit .inscription > svg {
