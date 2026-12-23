@@ -245,7 +245,8 @@ html:has(.moonlit) {
     --print-height: calc(var(--height) * 0.63);
   }
   .moonlit .vista {
-    top: calc(33cqh - var(--height) * 0.3075);
+    /* Trade a little canopy for more of the crossing on shorter phones. */
+    top: calc(33cqh - var(--height) * 0.3075 - max(0px, 72cqw - 36cqh));
   }
   .moonlit .moon {
     top: 12%;

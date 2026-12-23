@@ -125,6 +125,68 @@ export const riverShader = /* glsl */ `
   uniform vec2 size;
   uniform float frameHeight;
 
+  float grain(vec2 p) {
+    vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+
+  float stoneNoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f*f*(3. - 2.*f);
+    return mix(mix(grain(i), grain(i + vec2(1,0)), f.x),
+               mix(grain(i + vec2(0,1)), grain(i+1.), f.x), f.y);
+  }
+
+  // The path approaches the last tread in perspective. Each row gives the
+  // offset from the center, depth from the bank and two radii in print pixels.
+  vec3 crossing(vec3 water, vec2 p, vec3 sky, float flow, float slope) {
+    if (abs(p.x) > 165.) return water;
+    vec4 slab = p.y < 41. ? vec4(-16, 18, 52, 10) :
+                p.y < 84. ? vec4( 47, 57, 55, 12) :
+                p.y < 140. ? vec4(-12, 105, 64, 14) :
+                p.y < 213. ? vec4(-57, 168, 69, 17) :
+                             vec4( 23, 245, 79, 20);
+    vec2 q = (p - slab.xy) / slab.zw;
+    // Let each wake fade before the next stone's row begins.
+    float range = max(abs(q.x)/1.5, max(-q.y/1.33, q.y/2.25));
+    if (range >= 1.) return water;
+
+    // Weathered top, chipped bevel and dark wet face. Keep all grain and
+    // geometry in print coordinates, even when the water changes slope.
+    float grit = grain(p);
+    float flecks = stoneNoise(p * vec2(.22,.51));
+    float strata = stoneNoise(p * vec2(.057,.21));
+    float wear = stoneNoise(p * vec2(.028,.041));
+    q.y += .2 * q.x * sin(slab.y) + .08 * (strata - .5);
+    q.x += .14 * clamp(q.y,-1.,1.) * cos(slab.y);
+    float radius = .97 + .34*(wear-.5) + .075*(flecks-.5);
+    vec2 a = abs(q);
+    vec2 b = vec2(a.x, abs(q.y - clamp(q.y, 0., .68)));
+    float bevel = .33 + .22*cos(slab.y);
+    float top = mix(length(a), max(a.x,a.y), bevel) - radius;
+    float edge = mix(length(b), max(b.x,b.y), bevel) - radius;
+    vec3 granite = day ? vec3(.64,.55,.47) : vec3(.44,.49,.57);
+    float textureLight = .53 + .47*strata + .24*flecks + .13*grit;
+    float glint = smoothstep(.56,.82,wear + .16*strata) * .43;
+    vec3 cap = granite * textureLight * (.83 - .19*q.y - .1*q.x);
+    cap += sky * (glint + .42 * smoothstep(-.14,0.,top) * (.8 - .45*q.y));
+    vec3 side = granite * textureLight * (.39 - .15*q.x + .13*wear);
+    side *= .5 + .5*smoothstep(0.,.38,-edge);
+    vec3 rock = mix(cap, side, smoothstep(-.03,.12,top));
+
+    // The foot casts a short broken reflection. Only the thin slivers of
+    // light on the water around it move.
+    float gap = edge + .075*flow + .04*slope;
+    float shadow = 1. - smoothstep(0.,.32 + .44*smoothstep(.3,1.6,q.y),gap);
+    vec3 wake = water * (1. - .68*shadow);
+    float rim = 1. - smoothstep(.01,.09,abs(gap-.09));
+    float swirl = 1. - smoothstep(.01,.08,abs(gap-.34-.09*flow));
+    wake += sky * (rim + .44*swirl) * smoothstep(-.38,.65,slope) * .78;
+    wake = mix(wake, water, smoothstep(.87,1.,range));
+    return mix(rock, wake, smoothstep(-.04,.04,edge));
+  }
+
   vec4 river() {
     vec2 p = vec2(gl_FragCoord.x, frameHeight - gl_FragCoord.y);
     bool tall = size.y > size.x;
@@ -181,6 +243,10 @@ export const riverShader = /* glsl */ `
     float gloss = (.15 + .61*path)*crest + .35*sparkle;
     color *= .97 + .18*flow + .1*slope;
     color += sky*(gloss + .065*(swell+.95)*path) * (day ? .67 : 1.) * (.2 + .8*reach);
+    if (mirror) {
+      vec2 pathPos = vec2(light, depth) / (tall ? 1. : .84);
+      color = crossing(color, pathPos, sky, flow, slope);
+    }
     return vec4(color, coverage);
   }
 `;

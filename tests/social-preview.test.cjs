@@ -124,7 +124,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=6`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=7`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -169,7 +169,7 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=6`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=7`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
       assert.equal((main.match(/class="diya"/g) || []).length, 2);
