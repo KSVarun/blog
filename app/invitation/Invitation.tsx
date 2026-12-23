@@ -1,6 +1,8 @@
 import type { LinksFunction, MetaFunction } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 import { useEffect, useRef, useState } from "react";
 import { getSocialMeta } from "../social-meta";
+import type { loader } from "./garden";
 import { parallax } from "./motion";
 import styles from "./invitation.css";
 
@@ -11,14 +13,12 @@ const details =
   "15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ • ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು";
 
 export const links: LinksFunction = () => [{ rel: "stylesheet", href: styles }];
-export const meta: MetaFunction = ({ location }) => [
+export const meta: MetaFunction<typeof loader> = ({ location, data }) => [
   ...getSocialMeta({
     pathname: location.pathname,
     title,
     description: details,
-    image: /\/green\/?$/.test(location.pathname)
-      ? "/moonlit-garden/green-card.webp?v=2"
-      : "/moonlit-garden/card.webp?v=3",
+    image: `/moonlit-garden/${data?.garden ?? "blue"}-card.webp`,
     imageAlt: title,
   }),
   { name: "robots", content: "noindex" },
@@ -98,27 +98,48 @@ function InvitationText() {
   );
 }
 
-function GardenLights() {
+function Butterflies() {
   return (
-    <div className="glimmers" aria-hidden="true">
-      {Array.from({ length: 46 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: ((i * 37) % 99) + "%",
-            top: ((i * 53) % 97) + "%",
-            animationDelay: -i * 0.73 + "s",
-            animationDuration: 5 + (i % 6) + "s",
-          }}
-        />
+    <div className="butterflies" aria-hidden="true">
+      {["left", "right"].map((side) => (
+        <svg key={side} viewBox="-32 -26 64 52">
+          {[-1, 1].map((sign) => (
+            <g key={sign} transform={`scale(${sign} 1)`}>
+              <g className="wing" stroke="#30202a" fill="currentColor">
+                <path
+                  strokeWidth="2.5"
+                  d="M1 1Q8 -16 27 -22C34 -23 27 -2 18 2C27 8 17 26 8 19Q1 16 1 1Z"
+                />
+                <path
+                  fill="none"
+                  d="M17 2L1 1L25 -17M1 1L14 17M1 1L26 -6M1 1L18 9"
+                />
+                <path
+                  stroke="white"
+                  strokeWidth="2"
+                  strokeDasharray="2 4"
+                  d="M28 -19Q28 -10 23 -6M18 9Q17 15 12 18"
+                />
+              </g>
+            </g>
+          ))}
+          <ellipse rx="1.6" ry="10" cy="4" fill="#30202a" />
+          <path
+            d="M0 -4Q-1 -10 -5 -13M0 -4Q1 -10 5 -13"
+            fill="none"
+            stroke="#30202a"
+          />
+        </svg>
       ))}
     </div>
   );
 }
 
 type Screen = "loading" | "rings" | "invitation";
-export default function Invitation({ green = false }: { green?: boolean }) {
+export default function Invitation() {
+  const { garden } = useLoaderData<typeof loader>();
   const root = useRef<HTMLElement>(null);
+  const scenery = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [screen, setScreen] = useState<Screen>("loading");
   useEffect(() => {
@@ -176,10 +197,14 @@ export default function Invitation({ green = false }: { green?: boolean }) {
     }
     async function start() {
       if (reduce.matches) return fallback();
-      const { createStage } = await import("./stage");
+      const image = scenery.current!;
+      const [{ createStage }] = await Promise.all([
+        import("./stage"),
+        image.decode(),
+      ]);
       if (disposed || reduce.matches || current !== "loading") return;
       clearTimeout(loadingLimit);
-      stage = createStage(surface);
+      stage = createStage(surface, image, garden === "day");
       motion = parallax(el);
       current = "rings";
       setScreen(current);
@@ -243,18 +268,29 @@ export default function Invitation({ green = false }: { green?: boolean }) {
       reduce.removeEventListener("change", fallback);
       surface.removeEventListener("webglcontextlost", fallback);
     };
-  }, []);
+  }, [garden]);
   return (
     <main
       ref={root}
       className="moonlit"
-      data-garden={green ? "green" : "blue"}
+      data-garden={garden}
       lang="kn"
       data-screen={screen}
     >
       <div className="vista">
-        <div className="scenery" aria-hidden="true" />
-        <GardenLights />
+        <picture className="scenery" aria-hidden="true">
+          <source
+            media="(max-aspect-ratio: 3/5)"
+            srcSet={`/moonlit-garden/${garden}-steps.webp`}
+          />
+          <img
+            ref={scenery}
+            src={`/moonlit-garden/${garden}-lake.webp`}
+            alt=""
+            draggable={false}
+          />
+        </picture>
+        <Butterflies />
         <div className="moon">
           <div className="overture" aria-hidden="true">
             <canvas ref={canvas} />

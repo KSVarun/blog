@@ -63,54 +63,46 @@ function bandGeometry(radius: number, halfHeight: number) {
   return geometry;
 }
 
-// A studio reflected in the metal: broad warm softboxes and narrow dark flags.
-// Local environment mapping keeps the illumination independent of the garden.
-function studio() {
+// Sample the sky and foliage in the artwork. Wrap the outer
+// trees around the back of the reflection without repeating the moon.
+function gardenMap(image: HTMLImageElement) {
   const map = document.createElement("canvas");
   map.width = 512;
   map.height = 256;
   const ctx = map.getContext("2d")!;
-  const light = ctx.createLinearGradient(0, 0, 0, 256);
-  for (const [t, color] of [
-    [0, "#fff8e9"],
-    [0.28, "#ab8e84"],
-    [0.42, "#634e4b"],
-    [0.47, "#201b27"],
-    [0.5, "#cdbaa7"],
-    [0.56, "#fffce9"],
-    [0.62, "#514042"],
-    [1, "#ffdebf"],
-  ] as const)
-    light.addColorStop(t, color);
-  ctx.fillStyle = light;
+  const w = image.naturalWidth;
+  const h = image.naturalHeight;
+  ctx.drawImage(image, 0, 0, 256, 256);
+  ctx.translate(512, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(image, 0, 0, w * 0.22, h, 0, 0, 128, 256);
+  ctx.drawImage(image, w * 0.78, 0, w * 0.22, h, 128, 0, 128, 256);
+  // Keep the canopy from tinting the gold and stones green.
+  ctx.globalCompositeOperation = "saturation";
+  ctx.fillStyle = "rgba(128, 128, 128, 0.75)";
   ctx.fillRect(0, 0, 512, 256);
-  ctx.transform(1, 0, -0.16, 1, 20, 0);
-  ctx.fillStyle = "#201920";
-  for (const x of [105, 302, 475]) ctx.fillRect(x, 24, 18, 161);
-  ctx.fillStyle = "white";
-  for (const [x, w] of [
-    [5, 28],
-    [60, 14],
-    [123, 12],
-    [162, 54],
-    [296, 8],
-    [420, 22],
-  ])
-    ctx.fillRect(x, 30, w, 150);
   const env = new T.CanvasTexture(map);
   env.colorSpace = T.SRGBColorSpace;
   env.mapping = T.EquirectangularReflectionMapping;
   return env;
 }
 
-export function createBands(group: T.Group) {
-  const envMap = studio();
+export function createBands(
+  group: T.Group,
+  image: HTMLImageElement,
+  daylight: boolean
+) {
+  const envMap = gardenMap(image);
+  const light = new T.DirectionalLight(daylight ? 0xffedca : 0xdbeaff, 2.2);
+  if (daylight) light.position.set(-1, 1, -0.5);
+  else light.position.set(0, 0.3, -1);
+  group.add(light);
   const gold = new T.MeshStandardMaterial({
-    color: 0xffc77c,
+    color: daylight ? 0xffc77c : 0xffce8f,
     metalness: 1,
-    roughness: 0.13,
+    roughness: 0.16,
     envMap,
-    envMapIntensity: 1.42,
+    envMapIntensity: daylight ? 1.65 : 2.4,
   });
   const diamond = new T.MeshStandardMaterial({
     color: 0xefedff,
@@ -118,7 +110,7 @@ export function createBands(group: T.Group) {
     roughness: 0.035,
     envMap,
     flatShading: true,
-    envMapIntensity: 2.8,
+    envMapIntensity: 3.5,
   });
   const pair = new T.Group();
   const left = new T.Mesh(bandGeometry(0.892, 0.135), gold);
@@ -194,8 +186,8 @@ export function createBands(group: T.Group) {
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
   const falloff = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  falloff.addColorStop(0, "#521a0b99");
-  falloff.addColorStop(0.6, "#65250f44");
+  falloff.addColorStop(0, daylight ? "#521a0b99" : "#0a235999");
+  falloff.addColorStop(0.6, daylight ? "#65250f44" : "#162a6044");
   falloff.addColorStop(1, "#76290800");
   ctx.fillStyle = falloff;
   ctx.fillRect(0, 0, 128, 128);
@@ -208,7 +200,7 @@ export function createBands(group: T.Group) {
   });
   const plane = new T.PlaneGeometry(1, 1);
   const pool = new T.Mesh(plane, shadow);
-  pool.position.y = -0.8;
+  pool.position.set(daylight ? 0.12 : 0, -0.8, 0);
   pool.scale.set(2.85, 0.18, 1);
   group.add(pool);
   return {
@@ -218,8 +210,7 @@ export function createBands(group: T.Group) {
       pair.rotation.z = -0.016 * x;
       left.rotation.y = 0.045 * Math.sin(time * 0.54) + x * 0.15;
       right.rotation.y = 0.045 * Math.sin(time * 0.54 + 0.5) + x * 0.15;
-      gold.envMapRotation.y = 0.13 * Math.sin(time * 0.52) + 0.32 * x;
-      diamond.envMapRotation.y = gold.envMapRotation.y + time * 0.42;
+      pair.rotation.y = 0.065 * Math.sin(time * 0.52) + 0.12 * x;
       const phase = T.MathUtils.smoothstep(time % 4.8, 1.2, 2.9);
       const a = (phase - 0.5) * 1.39;
       glint.position.set(
@@ -231,7 +222,8 @@ export function createBands(group: T.Group) {
       glint.scale.setScalar(0.38 * Math.sin(Math.PI * phase) ** 2);
     },
     dispose() {
-      group.remove(pair, pool);
+      group.remove(pair, pool, light);
+      light.dispose();
       glint.material.dispose();
       glintMap.dispose();
       for (const mesh of [left, right, gems, bezels]) mesh.geometry.dispose();

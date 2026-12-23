@@ -106,9 +106,11 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
   }
 });
 
-for (const [pathname, image] of [
-  ["/engagement", "card.webp?v=3"],
-  ["/engagement/green", "green-card.webp?v=2"],
+for (const [pathname, expected] of [
+  ["/engagement", "blue"],
+  ["/engagement/green", "auto"],
+  ["/engagement/day", "day"],
+  ["/engagement/night", "night"],
 ]) {
   test(`${pathname} has its own preview, Kannada invitation and single venue link`, async () => {
     const { html, head, meta } = await render(pathname);
@@ -116,7 +118,15 @@ for (const [pathname, image] of [
     const url = `https://www.varunks.xyz${pathname}`;
     assert.equal(meta.get("og:url"), url);
     assert(head.includes(`<link rel="canonical" href="${url}"`));
-    assert.equal(meta.get("og:image"), `https://www.varunks.xyz/moonlit-garden/${image}`);
+    const garden = main.match(/data-garden="(\w+)"/)[1];
+    if (expected === "auto") assert.match(garden, /^(day|night)$/);
+    else assert.equal(garden, expected);
+    for (const crop of ["steps", "lake", "card"]) {
+      const asset = `/moonlit-garden/${garden}-${crop}.webp`;
+      assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}`);
+      else assert(main.includes(asset), asset);
+    }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
     assert.match(main, /lang="kn"/);
     assert.match(main, /ವರುಣ್ ಮತ್ತು ಸುಷ್ಮಾ/);
@@ -125,7 +135,7 @@ for (const [pathname, image] of [
     assert.match(main, /ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು/);
     assert.equal((main.match(/<a /g) || []).length, 1);
     assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
-    assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav/);
+    assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav|glimmers/);
     assert.doesNotMatch(html, /<header\b/);
     const letters = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/letters.svg"), "utf8");
     const ids = [...main.matchAll(/letters\.svg#([\w-]+)/g)].map(match => match[1]);
@@ -135,6 +145,22 @@ for (const [pathname, image] of [
     for (const id of ids) assert.ok(letters.includes('id="' + id + '"'), id);
   });
 }
+
+test("the green garden follows Bengaluru time and its share card matches", async (t) => {
+  let now;
+  t.mock.method(Date, "now", () => now);
+  for (const [time, garden] of [
+    ["05:59", "night"],
+    ["06:00", "day"],
+    ["17:59", "day"],
+    ["18:00", "night"],
+  ]) {
+    now = Date.parse(`2027-02-15T${time}:00+05:30`);
+    const { html, meta } = await render("/engagement/green");
+    assert.ok(html.includes(`data-garden="${garden}"`), time);
+    assert.ok(meta.get("og:image").endsWith(`/${garden}-card.webp`), time);
+  }
+});
 
 test("previous invitation previews open the two-screen design", async () => {
   for (const design of ["book", "lotus", "rings", "stars"]) {

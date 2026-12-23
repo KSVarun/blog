@@ -1,8 +1,12 @@
 import * as T from "three";
 import { createBands } from "./bands";
 
-// The rings have their own small, transparent viewport within the moon.
-export function createStage(canvas: HTMLCanvasElement) {
+// The rings have their own small, transparent viewport over the sky.
+export function createStage(
+  canvas: HTMLCanvasElement,
+  image: HTMLImageElement,
+  daylight: boolean
+) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: true,
@@ -13,7 +17,7 @@ export function createStage(canvas: HTMLCanvasElement) {
   camera.position.z = 8;
   const group = new T.Group();
   scene.add(group);
-  const bands = createBands(group);
+  const bands = createBands(group, image, daylight);
   function resize() {
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
