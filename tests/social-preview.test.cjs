@@ -106,23 +106,32 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
   }
 });
 
-test("engagement has the complete Kannada invitation and a single venue link", async () => {
-  const { html, meta } = await render("/engagement");
-  const main = html.match(/<main.*?<\/main>/s)[0];
-  assert.equal(meta.get("og:url"), "https://www.varunks.xyz/engagement");
-  assert.match(main, /lang="kn"/);
-  assert.match(main, /ವರುಣ್ ಕೆ. ಎಸ್. ಮತ್ತು ಸುಷ್ಮಾ ಎಸ್./);
-  assert.match(main, /15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ/);
-  assert.match(main, /ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು/);
-  assert.equal((main.match(/<a /g) || []).length, 1);
-  assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
-  assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav/);
-  assert.doesNotMatch(html, /<header\b/);
-  const letters = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/letters.svg"), "utf8");
-  const ids = [...main.matchAll(/letters\.svg#([\w-]+)/g)].map(match => match[1]);
-  assert.ok(ids.includes("varun-0") && ids.includes("sushma-0"));
-  for (const id of ids) assert.ok(letters.includes('id="' + id + '"'), id);
-});
+for (const [pathname, image] of [
+  ["/engagement", "card.webp?v=2"],
+  ["/engagement/green", "green-card.webp"],
+]) {
+  test(`${pathname} has its own preview, Kannada invitation and single venue link`, async () => {
+    const { html, head, meta } = await render(pathname);
+    const main = html.match(/<main.*?<\/main>/s)[0];
+    const url = `https://www.varunks.xyz${pathname}`;
+    assert.equal(meta.get("og:url"), url);
+    assert(head.includes(`<link rel="canonical" href="${url}"`));
+    assert.equal(meta.get("og:image"), `https://www.varunks.xyz/moonlit-garden/${image}`);
+    assert.equal(meta.get("twitter:image"), meta.get("og:image"));
+    assert.match(main, /lang="kn"/);
+    assert.match(main, /ವರುಣ್ ಕೆ. ಎಸ್. ಮತ್ತು ಸುಷ್ಮಾ ಎಸ್./);
+    assert.match(main, /15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ/);
+    assert.match(main, /ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು/);
+    assert.equal((main.match(/<a /g) || []).length, 1);
+    assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
+    assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav/);
+    assert.doesNotMatch(html, /<header\b/);
+    const letters = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/letters.svg"), "utf8");
+    const ids = [...main.matchAll(/letters\.svg#([\w-]+)/g)].map(match => match[1]);
+    assert.ok(ids.includes("varun-0") && ids.includes("sushma-0"));
+    for (const id of ids) assert.ok(letters.includes('id="' + id + '"'), id);
+  });
+}
 
 test("previous invitation previews open the two-screen design", async () => {
   for (const design of ["book", "lotus", "rings", "stars"]) {

@@ -2,7 +2,10 @@ html:has(.moonlit) {
   scrollbar-gutter: auto;
 }
 .moonlit {
-  --art: url("/moonlit-garden/lake.webp");
+  --art: var(--lake);
+  --lake: url("/moonlit-garden/lake.webp");
+  --portrait: url("/moonlit-garden/garden.webp");
+  --tall: url("/moonlit-garden/steps.webp");
   --dx: 0;
   --dy: 0;
   --height: 100cqh;
@@ -17,6 +20,22 @@ html:has(.moonlit) {
   background: #080f31;
   user-select: none;
   touch-action: pinch-zoom;
+}
+.moonlit[data-garden="green"] {
+  --lake: url("/moonlit-garden/green-lake.webp");
+  --portrait: url("/moonlit-garden/green-garden.webp");
+  --tall: url("/moonlit-garden/green-steps.webp");
+  color: #143927;
+  background: #061f17;
+}
+/* Keep a little space between the map link and the temple finials. */
+@media (min-aspect-ratio: 11/20) {
+  .moonlit[data-garden="green"] .inscription {
+    position: absolute;
+    inset: 0;
+    transform: scale(0.94);
+    transform-origin: 50% 20%;
+  }
 }
 .moonlit[data-screen="rings"] {
   --pull: 1.085;
@@ -233,7 +252,7 @@ html:has(.moonlit) {
    jewelry centered over the moon independently of the viewport crop. */
 @media (max-aspect-ratio: 2/3) {
   .moonlit {
-    --art: url("/moonlit-garden/garden.webp");
+    --art: var(--portrait);
   }
   .moonlit[data-screen="rings"] {
     --pull: 1.055;
@@ -241,7 +260,7 @@ html:has(.moonlit) {
 }
 @media (max-aspect-ratio: 11/20) {
   .moonlit {
-    --art: url("/moonlit-garden/steps.webp");
+    --art: var(--tall);
     --height: max(234cqw, 110cqh);
     --print-height: calc(var(--height) * 0.63);
   }

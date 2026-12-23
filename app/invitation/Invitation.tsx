@@ -11,12 +11,14 @@ const details =
   "15 ಫೆಬ್ರವರಿ 2027 • ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆಗೆ • ವಿಸ್ಮಯ ಪಾರ್ಟಿ ಹಾಲ್, ವಿಜಯನಗರ, ಬೆಂಗಳೂರು";
 
 export const links: LinksFunction = () => [{ rel: "stylesheet", href: styles }];
-export const meta: MetaFunction = () => [
+export const meta: MetaFunction = ({ location }) => [
   ...getSocialMeta({
-    pathname: "/engagement",
+    pathname: location.pathname,
     title,
     description: details,
-    image: "/moonlit-garden/card.webp?v=2",
+    image: /\/green\/?$/.test(location.pathname)
+      ? "/moonlit-garden/green-card.webp"
+      : "/moonlit-garden/card.webp?v=2",
     imageAlt: title,
   }),
   { name: "robots", content: "noindex" },
@@ -111,7 +113,7 @@ function GardenLights() {
 }
 
 type Screen = "loading" | "rings" | "invitation";
-export default function Invitation() {
+export default function Invitation({ green = false }: { green?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [screen, setScreen] = useState<Screen>("loading");
@@ -239,7 +241,13 @@ export default function Invitation() {
     };
   }, []);
   return (
-    <main ref={root} className="moonlit" lang="kn" data-screen={screen}>
+    <main
+      ref={root}
+      className="moonlit"
+      data-garden={green ? "green" : "blue"}
+      lang="kn"
+      data-screen={screen}
+    >
       <div className="vista">
         <div className="scenery" aria-hidden="true" />
         <GardenLights />
