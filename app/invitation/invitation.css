@@ -135,7 +135,7 @@ html:has(.moonlit) {
   font-family: Baskerville, Georgia, serif;
   font-weight: 400;
   font-variant-numeric: lining-nums;
-  top: 34%;
+  top: 36%;
   height: 4%;
   gap: 1.4cqh;
   font-size: 2.55cqh;
@@ -160,10 +160,10 @@ html:has(.moonlit) {
 }
 .moonlit canvas {
   position: absolute;
-  width: 69%;
-  height: 19%;
-  left: 15.5%;
-  top: 16.5%;
+  width: 74%;
+  height: 26%;
+  left: 13%;
+  top: 11%;
   transform: translate(calc(var(--dx) * 1cqh), calc(var(--dy) * 0.55cqh));
 }
 .moonlit .inscription > svg {

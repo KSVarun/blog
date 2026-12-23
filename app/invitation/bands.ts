@@ -123,8 +123,12 @@ export function createBands(group: T.Group) {
   const pair = new T.Group();
   const left = new T.Mesh(bandGeometry(0.892, 0.135), gold);
   const right = new T.Mesh(bandGeometry(0.795, 0.111), gold);
-  left.position.x = -0.88;
-  right.position.x = 0.98;
+  // Opposite inclinations thread each band through the other. Rotate the
+  // folds about local Y before tilting the bands so the link stays intact.
+  left.position.x = -0.49;
+  right.position.x = 0.59;
+  left.rotation.set(-0.62, 0, -0.24, "ZXY");
+  right.rotation.set(0.72, 0, 0.24, "ZXY");
   pair.add(left, right);
   group.add(pair);
 
@@ -198,21 +202,19 @@ export function createBands(group: T.Group) {
   const shade = new T.CanvasTexture(canvas);
   const shadow = new T.MeshBasicMaterial({
     map: shade,
+    opacity: 0.5,
     transparent: true,
     depthWrite: false,
   });
   const plane = new T.PlaneGeometry(1, 1);
-  for (const ring of [left, right]) {
-    const pool = new T.Mesh(plane, shadow);
-    pool.rotation.x = -Math.PI / 2;
-    pool.position.y = ring === left ? -0.137 : -0.113;
-    pool.scale.setScalar(ring === left ? 2.29 : 2);
-    ring.add(pool);
-  }
+  const pool = new T.Mesh(plane, shadow);
+  pool.position.y = -0.8;
+  pool.scale.set(2.85, 0.18, 1);
+  group.add(pool);
   return {
     update(time: number, x: number, y: number, progress: number) {
       pair.rotation.x =
-        0.21 + y * 0.085 + 0.018 * Math.sin(time * 0.66) + progress * 0.1;
+        y * 0.085 + 0.018 * Math.sin(time * 0.66) + progress * 0.1;
       pair.rotation.z = -0.016 * x;
       left.rotation.y = 0.045 * Math.sin(time * 0.54) + x * 0.15;
       right.rotation.y = 0.045 * Math.sin(time * 0.54 + 0.5) + x * 0.15;
@@ -229,7 +231,7 @@ export function createBands(group: T.Group) {
       glint.scale.setScalar(0.38 * Math.sin(Math.PI * phase) ** 2);
     },
     dispose() {
-      group.remove(pair);
+      group.remove(pair, pool);
       glint.material.dispose();
       glintMap.dispose();
       for (const mesh of [left, right, gems, bezels]) mesh.geometry.dispose();
