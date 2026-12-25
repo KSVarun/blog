@@ -1,4 +1,6 @@
+import type { CSSProperties } from "react";
 import type { Garden } from "./garden";
+import { portraitWaterline, stairs } from "./stairs";
 
 // Keep flight centers among the leaves, outside the inscription.
 const edges = [
@@ -38,6 +40,59 @@ const lights = [
   [62, 81],
 ];
 
+function DiyaPair() {
+  return (
+    <>
+      <div className="diya">
+        <i />
+      </div>
+      <div className="diya">
+        <i />
+      </div>
+    </>
+  );
+}
+
+function percent(pixels: number, span: number) {
+  return ((100 * pixels) / span).toFixed(3) + "%";
+}
+
+function StepLamps({ garden }: { garden: Garden }) {
+  if (garden === "blue") {
+    return (
+      <div className="step-lamps">
+        <DiyaPair />
+      </div>
+    );
+  }
+
+  return (["wide", "portrait"] as const).map((crop) => {
+    const print = stairs[crop];
+    return (
+      <div key={crop} className="step-lamps" data-crop={crop}>
+        {print[garden].map(([y, left, right, diameter]) => {
+          const style: CSSProperties & { "--diameter": string } = {
+            top: percent(y, print.height),
+            left: percent(left, print.width),
+            width: percent(right - left, print.width),
+            "--diameter": percent(diameter, right - left),
+          };
+          return (
+            <div
+              key={y}
+              className="tread"
+              data-below-water={y >= portraitWaterline || undefined}
+              style={style}
+            >
+              <DiyaPair />
+            </div>
+          );
+        })}
+      </div>
+    );
+  });
+}
+
 export function GardenLights({ garden }: { garden: Garden }) {
   return (
     <div className="garden-lights" aria-hidden="true">
@@ -49,14 +104,7 @@ export function GardenLights({ garden }: { garden: Garden }) {
           draggable={false}
         />
       )}
-      <div className="step-lamps">
-        <div className="diya">
-          <i />
-        </div>
-        <div className="diya">
-          <i />
-        </div>
-      </div>
+      <StepLamps garden={garden} />
       {garden !== "day" &&
         lights.map(([x, y], i) => (
           <i

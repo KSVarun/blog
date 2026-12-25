@@ -4,35 +4,39 @@
   pointer-events: none;
 }
 
-/* The walkable steps slope left of the shrine. Anchor each bowl to the
-   exposed tread beside the couple, between the clothing and the foliage. */
-.moonlit .step-lamps {
+/* Each garden print shows a different number of exposed steps. */
+.moonlit .step-lamps,
+.moonlit .tread {
   position: absolute;
-  top: 91.82%;
-  inset-inline: 41.15% 44.5%;
-  --spill: 1;
-  --diameter: 8.5%;
+}
+.moonlit .step-lamps {
+  --spill: 0.6;
 }
 .moonlit[data-garden="day"] .step-lamps {
-  top: 89.69%;
-  inset-inline: 41.03% 43.6%;
-  --spill: 0.23;
+  --spill: 0.19;
+}
+.moonlit .step-lamps[data-crop] {
+  inset: 0;
+}
+.moonlit .step-lamps[data-crop="portrait"],
+.moonlit
+  .garden-motion[data-crop="portrait"]
+  ~ .garden-lights
+  [data-below-water] {
+  display: none;
 }
 .moonlit[data-garden="blue"] .step-lamps {
   top: 71.84%;
   inset-inline: 45.55%;
   --diameter: 12%;
+  --spill: 1;
 }
 @media (max-aspect-ratio: 3/5) {
-  .moonlit .step-lamps {
-    top: 71.12%;
-    inset-inline: 26.75% 30.44%;
-    --diameter: 9%;
+  .moonlit .step-lamps[data-crop="wide"] {
+    display: none;
   }
-  .moonlit[data-garden="day"] .step-lamps {
-    top: 69.57%;
-    inset-inline: 30.05% 37%;
-    --diameter: 9.75%;
+  .moonlit .step-lamps[data-crop="portrait"] {
+    display: block;
   }
   .moonlit[data-garden="blue"] .step-lamps {
     top: 57.65%;

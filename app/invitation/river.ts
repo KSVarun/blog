@@ -1,5 +1,6 @@
 import * as T from "three";
 import type { Garden } from "./garden";
+import { portraitWaterline } from "./stairs";
 
 // Trace the banks in print coordinates so the lily pads and rocks stay still.
 const shores = {
@@ -77,7 +78,7 @@ const opposite = {
   blue: "L574 1487 Q563 1462 574 1440 Z",
 };
 
-export const waterline = { tall: 1440, wide: 640 };
+export const waterline = { tall: portraitWaterline, wide: 640 };
 // On tablets both side channels fall outside the crop. Extend the reflection
 // below the last stair of the wide print instead.
 export const foregroundDepth = 128;

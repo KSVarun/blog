@@ -263,6 +263,7 @@ export function createBreeze(
       image.removeEventListener("load", fit);
       narrow.removeEventListener("change", fit);
       canvas.removeAttribute("data-foreground");
+      canvas.removeAttribute("data-crop");
       geometry.dispose();
       plane.dispose();
       uniforms.art.value?.dispose();

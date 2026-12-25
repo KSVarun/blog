@@ -109,11 +109,22 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
 function checkLamps(main, garden) {
   assert.doesNotMatch(main, /temple-lamps|temple-diya|floating-lamps|shivalinga\.svg|class="sanctum"/);
   assert.match(main, /class="step-lamps"/);
-  assert.equal((main.match(/class="diya"/g) || []).length, 2);
   if (garden === "blue") {
+    assert.equal((main.match(/class="diya"/g) || []).length, 2);
     assert.doesNotMatch(main, /shivalinga/);
   } else {
     assert(main.includes(`src="/moonlit-garden/shivalinga-${garden}.webp"`));
+    const counts = garden === "day" ? { wide: 16, portrait: 14 } : { wide: 17, portrait: 13 };
+    const crops = main.split('<div class="step-lamps" data-crop="').slice(1);
+    assert.equal(crops.length, 2);
+    for (const crop of crops) {
+      const name = crop.split('"')[0];
+      const rows = crop.split('<div class="tread"').slice(1);
+      const dry = rows.filter(row => row.includes("data-below-water"));
+      assert.equal(dry.length, name === "portrait" ? 9 : 0);
+      assert.equal(rows.length - dry.length, counts[name]);
+      for (const row of rows) assert.equal((row.match(/class="diya"/g) || []).length, 2);
+    }
   }
 }
 
@@ -141,7 +152,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=11`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=12`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -184,7 +195,7 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=11`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=12`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
       checkLamps(main, garden);
