@@ -106,6 +106,29 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
   }
 });
 
+function checkLamps(main, garden) {
+  if (garden === "blue") {
+    assert.match(main, /class="pavilion-lamps"/);
+    assert.equal((main.match(/class="diya"/g) || []).length, 2);
+    assert.doesNotMatch(main, /temple-lamps|temple-diya/);
+    return;
+  }
+  assert.match(main, /<svg class="temple-lamps"/);
+  assert.doesNotMatch(main, /pavilion-lamps|class="diya"/);
+  const sprite = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/temple-diya.svg"), "utf8");
+  for (const [place, lamp, count] of [
+    ["gopura", "cup", 4],
+    ["doorway", "hanging", 2],
+    ["plinth", "stand", 2],
+  ]) {
+    const group = main.match(new RegExp(`<g data-place="${place}">(.*?)</g>`, "s"));
+    assert.ok(group, place);
+    const lamps = [...group[1].matchAll(/temple-diya\.svg[^"#]*#(\w+)"/g)];
+    assert.deepEqual(lamps.map(match => match[1]), Array(count).fill(lamp), place);
+    assert.ok(sprite.includes(`id="${lamp}"`), lamp);
+  }
+}
+
 for (const [pathname, expected] of [
   ["/engagement", "blue"],
   ["/engagement/green", "auto"],
@@ -124,7 +147,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=8`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=9`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -137,11 +160,7 @@ for (const [pathname, expected] of [
     assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
     assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav|glimmers/);
     assert.match(main, /class="garden-motion"/);
-    assert.match(main, /class="temple-lamps"/);
-    assert.equal((main.match(/class="diya"/g) || []).length, garden === "blue" ? 2 : 4);
-    for (const place of ["doorway", "gopura"]) {
-      assert.equal(main.includes(`data-place="${place}"`), garden !== "blue");
-    }
+    checkLamps(main, garden);
     assert.doesNotMatch(main, /step-lamps|floating-lamps/);
     const fireflies = main.match(/<i class="firefly"[^>]*>/g) || [];
     assert.equal(fireflies.length > 0, garden !== "day");
@@ -172,17 +191,17 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=8`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=9`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
-      assert.equal((main.match(/class="diya"/g) || []).length, garden === "blue" ? 2 : 4);
+      checkLamps(main, garden);
       assert.equal((main.match(/<a /g) || []).length, 1);
       assert.match(main, /href="https:\/\/www.google.com\/maps\/place\/Vismay\+Party\+Hall.*?0x7e007d939535ce82"/);
       if (lang === "en") {
         assert.match(meta.get("og:title"), /Varun and Sushma/);
         assert.match(meta.get("description"), /15 February 2027 • 12 noon • Vismay Party Hall, Vijayanagar, Bengaluru/);
         assert.doesNotMatch(main, /[\u0C80-\u0CFF]|letters\.svg/);
-        const lettering = main.match(/<svg.*?<\/svg>/s)[0].replace(/<[^>]+>/g, "");
+        const lettering = main.match(/<section class="inscription">.*?(<svg.*?<\/svg>)/s)[1].replace(/<[^>]+>/g, "");
         assert.match(lettering, /Varun.*Sushma.*15 February 2027 • 12 noon/);
         assert.match(main, /aria-label="Vismay Party Hall, Vijayanagar, Bengaluru — View on Google Maps"/);
       } else {

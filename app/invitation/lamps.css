@@ -4,34 +4,41 @@
   pointer-events: none;
 }
 
-/* Each print has a different top tread. Anchor the clay foot to the stone. */
+/* Scale all the lamps with the artwork. The origin is the middle of the
+   ledge just under the crown, at (836, 496) or (419, 884) in portrait. */
 .moonlit .temple-lamps {
   position: absolute;
-  top: 72.15%;
-  inset-inline: 44.6%;
-  --spill: 1;
-  --diameter: 12%;
+  left: 50%;
+  top: 50.16%;
+  width: 15.55%;
+  height: 24.44%;
+  transform: translateX(-50%);
+  overflow: visible;
+  filter: blur(0.028cqh);
 }
 .moonlit[data-garden="day"] .temple-lamps {
-  top: 72.38%;
-  inset-inline: 45.3%;
-  --spill: 0.23;
+  --lamp-spill: 0.28;
 }
-.moonlit[data-garden="blue"] .temple-lamps {
-  top: 71.84%;
-  inset-inline: 45.55%;
+.moonlit[data-garden="day"] .temple-lamps [data-place="gopura"] {
+  opacity: 0.7;
 }
 @media (max-aspect-ratio: 3/5) {
   .moonlit .temple-lamps {
-    top: 60.8%;
-    inset-inline: 37.5%;
-    --diameter: 15%;
+    left: 49.82%;
+    top: 45.58%;
+    width: 42.05%;
+    height: 16.73%;
   }
-  .moonlit[data-garden="day"] .temple-lamps {
-    top: 61.1%;
-    inset-inline: 37.5%;
-  }
-  .moonlit[data-garden="blue"] .temple-lamps {
+}
+
+.moonlit .pavilion-lamps {
+  position: absolute;
+  top: 71.84%;
+  inset-inline: 45.55%;
+  --diameter: 12%;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .pavilion-lamps {
     top: 57.65%;
     inset-inline: 38%;
     --diameter: 14%;
@@ -43,7 +50,7 @@
   aspect-ratio: 120 / 110;
   transform: translate(-50%, -100%);
 }
-.moonlit .temple-lamps .diya:last-child {
+.moonlit .pavilion-lamps .diya:last-child {
   left: 100%;
   transform: translate(-50%, -100%) scaleX(-1);
 }
@@ -56,7 +63,6 @@
 /* Light falls off from the wick, then spreads across the horizontal tread. */
 .moonlit .diya::before {
   inset: -79% -80% -61% -65%;
-  opacity: var(--spill);
   background: radial-gradient(
       ellipse 33% 4% at 49% 74%,
       #ffbd5999,
@@ -90,56 +96,6 @@
   filter: blur(0.26px);
 }
 
-/* Front-facing lamps sit on the inner threshold and the central finial. */
-.moonlit .diya[data-place] {
-  left: 49.94%;
-  aspect-ratio: 90 / 120;
-}
-.moonlit .diya[data-place="doorway"] {
-  --diameter: 0.96%;
-  --spill: 1;
-  top: 71.82%;
-}
-.moonlit[data-garden="day"] .diya[data-place="doorway"] {
-  top: 72.15%;
-}
-.moonlit .diya[data-place="gopura"] {
-  --diameter: 0.8%;
-  --spill: 0.7;
-  top: 50.66%;
-}
-@media (max-aspect-ratio: 3/5) {
-  .moonlit .diya[data-place="doorway"],
-  .moonlit[data-garden="day"] .diya[data-place="doorway"] {
-    --diameter: 2.7%;
-    top: 60.5%;
-  }
-  .moonlit .diya[data-place="gopura"] {
-    --diameter: 2.24%;
-    top: 45.75%;
-  }
-}
-.moonlit .diya[data-place] i {
-  background-image: url("/moonlit-garden/temple-diya.svg");
-}
-.moonlit .diya[data-place]::before {
-  inset: -100% -135% -65%;
-  background: radial-gradient(ellipse 30% 5% at 50% 76%, #ff9f2b96, transparent),
-    radial-gradient(
-      ellipse 50% 50% at 50% 52%,
-      #fff79f 2%,
-      #ffac22b3 16%,
-      #ff72154a 47%,
-      transparent
-    );
-  mask-image: none;
-}
-.moonlit[data-garden="day"] .diya[data-place]::before {
-  opacity: calc(var(--spill) * 0.6);
-}
-.moonlit .diya[data-place]::after {
-  inset: 95% 12% -5%;
-}
 .moonlit .firefly {
   position: absolute;
   width: clamp(1.7px, 0.32cqh, 3.5px);

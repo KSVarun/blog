@@ -11,6 +11,8 @@ html:has(.moonlit) {
   inset: 0;
   isolation: isolate;
   overflow: hidden;
+  /* Keep the oversize garden from scrolling the heading out of frame on resize. */
+  overflow: clip;
   container-type: size;
   color: #241548;
   background: #e6e9f2;

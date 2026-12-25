@@ -1,33 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120">
+<svg xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="brass">
-      <stop stop-color="#713112"/>
-      <stop offset=".15" stop-color="#e7821d"/>
-      <stop offset=".28" stop-color="#ffdf83"/>
-      <stop offset=".39" stop-color="#ac4712"/>
-      <stop offset=".56" stop-color="#5d210c"/>
-      <stop offset=".78" stop-color="#ca6115"/>
-      <stop offset=".91" stop-color="#ffc64f"/>
-      <stop offset="1" stop-color="#82320b"/>
+      <stop stop-color="#48210e"/>
+      <stop offset=".17" stop-color="#a65c1b"/>
+      <stop offset=".31" stop-color="#ffe2a1"/>
+      <stop offset=".44" stop-color="#d59942"/>
+      <stop offset=".63" stop-color="#6b360e"/>
+      <stop offset=".84" stop-color="#bc7127"/>
+      <stop offset="1" stop-color="#351905"/>
     </linearGradient>
-    <radialGradient id="oil">
-      <stop stop-color="#ffef76"/>
-      <stop offset=".54" stop-color="#f5951a"/>
-      <stop offset="1" stop-color="#732007"/>
+    <radialGradient id="aura">
+      <stop stop-color="#fff1a5" stop-opacity=".98"/>
+      <stop offset=".14" stop-color="#ffb72f" stop-opacity=".7"/>
+      <stop offset=".43" stop-color="#ff8209" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff6000" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="flame" x2="0" y2="1">
-      <stop stop-color="#e94b03"/>
-      <stop offset=".6" stop-color="#ff9710"/>
-      <stop offset="1" stop-color="#ffde39"/>
+    <radialGradient id="shade">
+      <stop stop-color="#140c06" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#170602" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#fc6700"/>
+      <stop offset=".4" stop-color="#ffbd32"/>
+      <stop offset=".76" stop-color="#ffffdb"/>
+      <stop offset="1" stop-color="#ff8d17"/>
     </linearGradient>
+    <g id="wick">
+      <ellipse cy="-2.4" rx="7.5" ry="9" fill="url(#aura)"/>
+      <path d="M0 0C-3 -1 0 -4 .2 -6C1 -4 2.6 -1 0 0" fill="url(#fire)"/>
+      <path d="M0 -.2Q-1.8 -1.2 .2 -4Q1.7 -1.2 0 -.2" fill="#fffdea"/>
+    </g>
+    <g id="bowl">
+      <path d="M-7 0Q-5 4 -2 3.7Q0 6 2 3.7Q5 4 7 0Z" fill="url(#brass)" stroke="#66340f" stroke-width=".5"/>
+      <ellipse rx="7.3" ry="1.15" fill="#863505" stroke="#ffd783" stroke-width=".65"/>
+      <path d="M-5 1.5Q0 4 5 1.5" stroke="#ffd073" fill="none" stroke-width=".5"/>
+    </g>
   </defs>
-  <g fill="url(#brass)" stroke="#632008" stroke-width="2">
-    <path d="M40 93H50Q46 105 64 111L69 117H21L26 111Q44 105 40 93Z"/>
-    <path d="M2 76Q45 83 88 76Q81 97 45 99Q9 97 2 76Z"/>
+
+  <!-- Bottom of the turned brass foot rests on the plinth. -->
+  <g id="stand">
+    <ellipse rx="16" ry="2.7" fill="url(#aura)" opacity=".5"/>
+    <ellipse rx="10" ry="1.6" fill="url(#shade)"/>
+    <path d="M-7 0V-1Q-4 -1 -3 -4T-1 -10L-2 -12Q-1 -13 -1 -16L-3 -18L-1 -19V-24H1V-19L3 -18L1 -16Q1 -13 2 -12L1 -10Q1 -6 3 -4T7 -1V0Z" fill="url(#brass)" stroke="#55280f" stroke-width=".45"/>
+    <path d="M-6 -1H6M-3 -4H3M-2 -12H2M-3 -18H3" stroke="#ffd88b" stroke-width=".65"/>
+    <ellipse cy="-30" rx="18" ry="21" fill="url(#aura)" opacity="var(--lamp-spill,.74)"/>
+    <use href="#bowl" y="-27"/>
+    <path d="M-2 -27Q0 -29 -1 -32Q-2 -35 0 -37Q2 -35 1 -32Q0 -29 2 -27Z" fill="url(#brass)"/>
+    <use href="#wick" x="-5.4" y="-27"/>
+    <use href="#wick" x="5.4" y="-27"/>
   </g>
-  <ellipse cx="45" cy="75" rx="43" ry="7" fill="url(#oil)" stroke="#ffc03e" stroke-width="3"/>
-  <path d="M9 84Q45 95 81 84M27 111H63" stroke="#fff195" stroke-width="2" fill="none"/>
-  <path d="M45 75L44 60" stroke="#682906" stroke-width="6"/>
-  <path d="M45 70C11 62 41 32 48 1C51 31 75 63 45 70Z" fill="url(#flame)"/>
-  <path d="M45 67C28 61 42 44 47 21C49 40 63 63 45 67Z" fill="#fffce1"/>
+
+  <!-- Chain anchored at the lintel, with the wick set into the brass rim. -->
+  <g id="hanging" transform="scale(.84)">
+    <ellipse rx="1.8" ry=".9" fill="#76512b"/>
+    <path d="M0 0V21M-4 25L0 19L4 25" fill="none" stroke="#a67c3e" stroke-width=".85"/>
+    <path d="M0 1V20" stroke="#f7cf89" stroke-dasharray="1 2" stroke-width="1.15"/>
+    <ellipse cy="23" rx="17" ry="22" fill="url(#aura)" opacity="var(--lamp-spill,.86)"/>
+    <use href="#bowl" transform="translate(0 25) scale(.79)"/>
+    <use href="#wick" x="-3.8" y="25"/>
+    <use href="#wick" x="3.8" y="25"/>
+  </g>
+
+  <!-- Shallow clay oil cup seen from below on the tower ledge. -->
+  <g id="cup">
+    <ellipse rx="10" ry="1.8" fill="url(#aura)"/>
+    <ellipse rx="4" ry=".9" fill="url(#shade)"/>
+    <path d="M-3 -2.3Q0 2 3 -2.3Z" fill="#723212"/>
+    <path d="M-3 -2.3H3" stroke="#ffb044" stroke-width=".72"/>
+    <use href="#wick" transform="translate(0 -2.3) scale(.8)"/>
+  </g>
 </svg>
