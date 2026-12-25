@@ -114,22 +114,32 @@ function checkLamps(main, garden) {
     assert.doesNotMatch(main, /shivalinga/);
   } else {
     assert(main.includes(`src="/moonlit-garden/shivalinga-${garden}.webp"`));
-    const counts = garden === "day" ? { wide: 16, portrait: 14 } : { wide: 17, portrait: 13 };
+    // Alternate treads from the water's edge, in the original artwork pixels.
+    const positions = garden === "day" ? {
+      wide: [705, 726, 751, 777, 807, 844, 882, 926],
+      portrait: [1152, 1175, 1209, 1250, 1301, 1366, 1429, 1503, 1590, 1693, 1802],
+    } : {
+      wide: [692, 704, 728, 752, 777, 808, 844, 885, 926],
+      portrait: [1150, 1175, 1208, 1250, 1302, 1361, 1426, 1502, 1588, 1693, 1803],
+    };
     const crops = main.split('<div class="step-lamps" data-crop="').slice(1);
     assert.equal(crops.length, 2);
     for (const crop of crops) {
       const name = crop.split('"')[0];
       const rows = crop.split('<div class="tread"').slice(1);
-      const dry = rows.filter(row => row.includes("data-below-water"));
-      assert.equal(dry.length, name === "portrait" ? 9 : 0);
-      assert.equal(rows.length - dry.length, counts[name]);
-      for (const row of rows) assert.equal((row.match(/class="diya"/g) || []).length, 2);
+      const height = name === "portrait" ? 1870 : 941;
+      const levels = rows.map(row => Math.round(Number(row.match(/top:([\d.]+)%/)[1]) * height / 100));
+      assert.deepEqual(levels, positions[name]);
+      rows.forEach((row, i) => {
+        assert.equal(row.includes("data-below-water"), levels[i] >= 1440);
+        assert.equal((row.match(/class="diya"/g) || []).length, 2);
+      });
     }
   }
 }
 
-test("the garden has clay step lamps and both shrine renders", () => {
-  for (const file of ["diya.svg", "shivalinga-day.webp", "shivalinga-night.webp"]) {
+test("the garden has separate lamp and flame layers and both shrine renders", () => {
+  for (const file of ["diya.svg", "flame.svg", "shivalinga-day.webp", "shivalinga-night.webp"]) {
     assert(fs.existsSync(path.join(__dirname, "../public/moonlit-garden", file)), file);
   }
 });
@@ -152,7 +162,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=12`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=13`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -195,7 +205,7 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=12`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=13`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
       checkLamps(main, garden);

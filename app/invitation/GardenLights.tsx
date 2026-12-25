@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Garden } from "./garden";
-import { portraitWaterline, stairs } from "./stairs";
+import { litSteps, portraitWaterline, stairs } from "./stairs";
 
 // Keep flight centers among the leaves, outside the inscription.
 const edges = [
@@ -70,7 +70,7 @@ function StepLamps({ garden }: { garden: Garden }) {
     const print = stairs[crop];
     return (
       <div key={crop} className="step-lamps" data-crop={crop}>
-        {print[garden].map(([y, left, right, diameter]) => {
+        {litSteps(print[garden]).map(([y, left, right, diameter]) => {
           const style: CSSProperties & { "--diameter": string } = {
             top: percent(y, print.height),
             left: percent(left, print.width),

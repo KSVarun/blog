@@ -192,6 +192,14 @@ export function createBreeze(
   const camera = new T.Camera();
   const narrow = matchMedia("(max-aspect-ratio: 6/5)");
 
+  let lamps: HTMLElement[] = [];
+  function resetLamps() {
+    for (const lamp of lamps) {
+      lamp.style.removeProperty("--lean");
+      lamp.style.removeProperty("--flicker");
+    }
+  }
+
   function fit() {
     const { naturalWidth: w, naturalHeight: h } = image;
     if (!w || !h) return;
@@ -232,6 +240,12 @@ export function createBreeze(
     texture.needsUpdate = true;
     uniforms.art.value = texture;
     canvas.dataset.crop = h > w ? "portrait" : "wide";
+    resetLamps();
+    lamps = Array.from(
+      canvas.parentElement!.querySelectorAll<HTMLElement>(
+        `.step-lamps[data-crop="${canvas.dataset.crop}"] .tread:not([data-below-water]) .diya`
+      )
+    );
     canvas.toggleAttribute("data-foreground", extra > 0);
     renderer.setSize(w, h + extra, false);
   }
@@ -255,11 +269,22 @@ export function createBreeze(
       speed += (18 * (target - uniforms.gust.value) - 6 * speed) * dt;
       uniforms.gust.value += speed * dt;
       uniforms.lag.value += (uniforms.gust.value - uniforms.lag.value) * dt * 4;
+      // The wick responds to the gust before the fabric catches up. Small
+      // variations in the flame tips keep adjacent lamps from moving in unison.
+      lamps.forEach((lamp, i) => {
+        const phase = i * 2.4;
+        const ripple = Math.sin(time * 4.7 + phase);
+        const flicker = 0.65 * Math.sin(time * 9 + phase * 1.7) + 0.35 * ripple;
+        const lean = uniforms.gust.value + 0.14 * ripple + 0.08 * flicker;
+        lamp.style.setProperty("--lean", lean.toFixed(3));
+        lamp.style.setProperty("--flicker", flicker.toFixed(3));
+      });
       uniforms.time.value = time;
       butterflies?.draw(time);
       renderer.render(scene, camera);
     },
     dispose() {
+      resetLamps();
       image.removeEventListener("load", fit);
       narrow.removeEventListener("change", fit);
       canvas.removeAttribute("data-foreground");

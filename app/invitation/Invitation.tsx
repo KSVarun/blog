@@ -49,7 +49,7 @@ export const meta: MetaFunction<typeof loader> = ({ location, data }) => {
       lang: data?.lang,
       title,
       description: details(lang),
-      image: `/moonlit-garden/${card}.webp?v=12`,
+      image: `/moonlit-garden/${card}.webp?v=13`,
       imageAlt: title,
     }),
     { name: "robots", content: "noindex" },

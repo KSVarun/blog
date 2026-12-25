@@ -49,10 +49,15 @@
   width: var(--diameter);
   aspect-ratio: 120 / 110;
   transform: translate(-50%, -100%);
+  --lean: 0;
+  --flicker: 0;
+  --side: 1;
 }
 .moonlit .diya:last-child {
   left: 100%;
   transform: translate(-50%, -100%) scaleX(-1);
+  /* The bowls face one another, but the wind blows in one direction. */
+  --side: -1;
 }
 .moonlit .diya::before,
 .moonlit .diya::after,
@@ -63,7 +68,8 @@
 /* Light falls off from the wick, then spreads across the horizontal tread. */
 .moonlit .diya::before {
   inset: -79% -80% -61% -65%;
-  opacity: var(--spill);
+  opacity: calc(var(--spill) * (1 + 0.16 * var(--flicker)));
+  transform: translateX(calc(3% * var(--side) * var(--lean)));
   background: radial-gradient(
       ellipse 33% 4% at 49% 74%,
       #ffbd5999,
@@ -93,8 +99,18 @@
 .moonlit .diya i {
   inset: 0;
   z-index: 1;
-  background: url("/moonlit-garden/diya.svg") center / contain no-repeat;
+  background: url("/moonlit-garden/diya.svg?v=2") center / contain no-repeat;
   filter: blur(0.26px);
+}
+.moonlit .diya i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/moonlit-garden/flame.svg") center / contain no-repeat;
+  /* Cotton wick at (101, 56) in the shared 120 × 110 viewBox. */
+  transform-origin: 84.167% 50.909%;
+  transform: rotate(calc(27deg * var(--side) * var(--lean)))
+    scaleY(calc(1 + 0.1 * var(--flicker)));
 }
 
 /* The render includes the oil lamps, their shadows and the stone floor.

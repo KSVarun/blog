@@ -10,6 +10,16 @@ type Tread = readonly [
 // The portrait print continues down the staircase where WebGL draws the river.
 export const portraitWaterline = 1440;
 
+// Keep the last step above the water lit. Continue the same spacing on the
+// extra steps that appear when the animated river is turned off.
+export function litSteps(steps: Tread[]) {
+  const bank = steps.findIndex(([y]) => y >= portraitWaterline);
+  const last = (bank === -1 ? steps.length : bank) - 1;
+  const lit: Tread[] = [];
+  for (let i = last % 2; i < steps.length; i += 2) lit.push(steps[i]);
+  return lit;
+}
+
 export const stairs = {
   wide: {
     width: 1672,
