@@ -58,7 +58,7 @@ html:has(.moonlit) {
   left: 50%;
   transform: translateX(-50%);
 }
-.moonlit .print img,
+.moonlit .print picture img,
 .moonlit .garden-motion,
 .moonlit .shade {
   position: absolute;

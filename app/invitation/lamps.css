@@ -4,41 +4,34 @@
   pointer-events: none;
 }
 
-/* Scale all the lamps with the artwork. The origin is the middle of the
-   ledge just under the crown, at (836, 496) or (419, 884) in portrait. */
-.moonlit .temple-lamps {
+/* Each print has a different top tread. Anchor the clay foot to the stone. */
+.moonlit .step-lamps {
   position: absolute;
-  left: 50%;
-  top: 50.16%;
-  width: 15.55%;
-  height: 24.44%;
-  transform: translateX(-50%);
-  overflow: visible;
-  filter: blur(0.028cqh);
-}
-.moonlit[data-garden="day"] .temple-lamps {
-  --lamp-spill: 0.28;
-}
-.moonlit[data-garden="day"] .temple-lamps [data-place="gopura"] {
-  opacity: 0.7;
-}
-@media (max-aspect-ratio: 3/5) {
-  .moonlit .temple-lamps {
-    left: 49.82%;
-    top: 45.58%;
-    width: 42.05%;
-    height: 16.73%;
-  }
-}
-
-.moonlit .pavilion-lamps {
-  position: absolute;
-  top: 71.84%;
-  inset-inline: 45.55%;
+  top: 72.15%;
+  inset-inline: 44.6%;
+  --spill: 1;
   --diameter: 12%;
 }
+.moonlit[data-garden="day"] .step-lamps {
+  top: 72.38%;
+  inset-inline: 45.3%;
+  --spill: 0.23;
+}
+.moonlit[data-garden="blue"] .step-lamps {
+  top: 71.84%;
+  inset-inline: 45.55%;
+}
 @media (max-aspect-ratio: 3/5) {
-  .moonlit .pavilion-lamps {
+  .moonlit .step-lamps {
+    top: 60.8%;
+    inset-inline: 37.5%;
+    --diameter: 15%;
+  }
+  .moonlit[data-garden="day"] .step-lamps {
+    top: 61.1%;
+    inset-inline: 37.5%;
+  }
+  .moonlit[data-garden="blue"] .step-lamps {
     top: 57.65%;
     inset-inline: 38%;
     --diameter: 14%;
@@ -50,7 +43,7 @@
   aspect-ratio: 120 / 110;
   transform: translate(-50%, -100%);
 }
-.moonlit .pavilion-lamps .diya:last-child {
+.moonlit .diya:last-child {
   left: 100%;
   transform: translate(-50%, -100%) scaleX(-1);
 }
@@ -63,6 +56,7 @@
 /* Light falls off from the wick, then spreads across the horizontal tread. */
 .moonlit .diya::before {
   inset: -79% -80% -61% -65%;
+  opacity: var(--spill);
   background: radial-gradient(
       ellipse 33% 4% at 49% 74%,
       #ffbd5999,
@@ -94,6 +88,74 @@
   z-index: 1;
   background: url("/moonlit-garden/diya.svg") center / contain no-repeat;
   filter: blur(0.26px);
+}
+
+/* The threshold and door jambs have different positions in each print. */
+.moonlit .sanctum {
+  position: absolute;
+  top: 71.44%;
+  left: 49.78%;
+  width: 1.8%;
+  aspect-ratio: 3 / 5;
+  transform: translate(-50%, -100%);
+  filter: blur(0.026cqh);
+  --diameter: 27%;
+  --spill: 1;
+}
+.moonlit[data-garden="day"] .sanctum {
+  top: 71.98%;
+  left: 49.94%;
+  width: 1.58%;
+  --spill: 0.82;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .sanctum,
+  .moonlit[data-garden="day"] .sanctum {
+    width: 4.6%;
+    top: 60.46%;
+    left: 49.86%;
+  }
+}
+/* The light pools under the wicks and fades up the back wall. */
+.moonlit .sanctum::before {
+  content: "";
+  position: absolute;
+  inset: 0 -17% -7%;
+  opacity: var(--spill);
+  background: radial-gradient(
+      ellipse 36% 5% at 50% 87%,
+      #100906,
+      #1e0a05b3 52%,
+      transparent
+    ),
+    radial-gradient(ellipse 46% 1% at 50% 91%, #efad664d, transparent),
+    radial-gradient(ellipse 23% 32% at 25% 82%, #ffba57a6, transparent),
+    radial-gradient(ellipse 23% 32% at 75% 82%, #ffba57a6, transparent),
+    radial-gradient(
+      ellipse 52% 70% at 50% 64%,
+      #ffa636d1,
+      #ec812385 48%,
+      #cb581830 78%,
+      transparent
+    );
+  mask-image: linear-gradient(black 86%, transparent);
+}
+.moonlit .shivalinga {
+  position: absolute;
+  width: 88%;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.moonlit .sanctum .diya {
+  top: 97%;
+  left: 13%;
+}
+.moonlit .sanctum .diya:last-child {
+  left: 87%;
+}
+.moonlit .sanctum .diya i {
+  filter: none;
 }
 
 .moonlit .firefly {

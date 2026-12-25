@@ -38,48 +38,35 @@ const lights = [
   [62, 81],
 ];
 
-const lamps = "/moonlit-garden/temple-diya.svg?v=2";
-
-function TempleLamps({ garden }: { garden: Exclude<Garden, "blue"> }) {
-  // The inner lintel sits slightly lower in the daylight illustration.
-  const lintel = garden === "day" ? 129 : 124;
+function DiyaPair() {
   return (
-    <svg
-      className="temple-lamps"
-      viewBox="-130 -24 260 230"
-      preserveAspectRatio="none"
-    >
-      <g data-place="gopura">
-        {[-42, -24, 24, 42].map((x) => (
-          <use key={x} href={lamps + "#cup"} x={x} />
-        ))}
-      </g>
-      <g data-place="doorway">
-        <use href={lamps + "#hanging"} x="-8" y={lintel} />
-        <use href={lamps + "#hanging"} x="8" y={lintel} />
-      </g>
-      <g data-place="plinth">
-        <use href={lamps + "#stand"} x="-86" y="174" />
-        <use href={lamps + "#stand"} x="86" y="174" />
-      </g>
-    </svg>
+    <>
+      <div className="diya">
+        <i />
+      </div>
+      <div className="diya">
+        <i />
+      </div>
+    </>
   );
 }
 
 export function GardenLights({ garden }: { garden: Garden }) {
   return (
     <div className="garden-lights" aria-hidden="true">
-      {garden === "blue" ? (
-        <div className="pavilion-lamps">
-          <div className="diya">
-            <i />
-          </div>
-          <div className="diya">
-            <i />
-          </div>
+      <div className="step-lamps">
+        <DiyaPair />
+      </div>
+      {garden !== "blue" && (
+        <div className="sanctum">
+          <img
+            className="shivalinga"
+            src="/moonlit-garden/shivalinga.svg"
+            alt=""
+            draggable={false}
+          />
+          <DiyaPair />
         </div>
-      ) : (
-        <TempleLamps garden={garden} />
       )}
       {garden !== "day" &&
         lights.map(([x, y], i) => (

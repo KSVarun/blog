@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 124">
+  <defs>
+    <!-- The two low flames catch the edges of the polished stone. -->
+    <linearGradient id="stone">
+      <stop stop-color="#da8532"/>
+      <stop offset=".08" stop-color="#623b23"/>
+      <stop offset=".22" stop-color="#262124"/>
+      <stop offset=".54" stop-color="#0c0c11"/>
+      <stop offset=".78" stop-color="#171315"/>
+      <stop offset=".94" stop-color="#60351c"/>
+      <stop offset="1" stop-color="#ffb441"/>
+    </linearGradient>
+    <radialGradient id="polish" cx=".34" cy=".19" r=".52">
+      <stop stop-color="#afa8a3" stop-opacity=".55"/>
+      <stop offset=".52" stop-color="#545467" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#34323d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#ffd076"/>
+      <stop offset=".26" stop-color="#996035"/>
+      <stop offset=".55" stop-color="#493129"/>
+      <stop offset=".87" stop-color="#ce7131"/>
+      <stop offset="1" stop-color="#ffe4a1"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#120905"/>
+      <stop offset="1" stop-color="#170700" stop-opacity="0"/>
+    </radialGradient>
+    <path id="linga" d="M24 71V29C24 -6 76 -6 76 29V71Q50 80 24 71Z"/>
+  </defs>
+  <ellipse cx="50" cy="116" rx="49" ry="8" fill="url(#shadow)"/>
+  <!-- Stepped pedestal and the projecting channel of the pitha. -->
+  <g fill="url(#stone)" stroke="#1a100c" stroke-width="2">
+    <path d="M10 114V106L22 100Q32 92 23 81H77Q68 92 78 100L90 106V114Q50 123 10 114Z"/>
+    <path d="M5 69L82 68L99 64L96 75L85 78L80 86Q50 94 16 85L5 78Z"/>
+  </g>
+  <path d="M5 69Q26 58 74 64L99 63L83 72Q45 80 5 69Z" fill="#241913" stroke="url(#rim)" stroke-width="3"/>
+  <path d="M13 80Q50 90 84 80M23 99Q50 105 77 99M11 107Q50 114 89 107" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+  <use href="#linga" fill="url(#stone)"/>
+  <use href="#linga" fill="url(#polish)"/>
+  <path d="M25 49V27Q26 9 42 6M75 53V26Q73 11 62 8" fill="none" stroke="#feb65c" stroke-width="2" opacity=".66"/>
+  <!-- Tripundra and kumkuma. -->
+  <path d="M34 28Q50 31 66 28M34 37Q50 40 66 37M34 46Q50 49 66 46" fill="none" stroke="#fff4d6" stroke-width="4.8" stroke-linecap="round"/>
+  <circle cx="50" cy="38.5" r="5.6" fill="#d43113"/>
+</svg>

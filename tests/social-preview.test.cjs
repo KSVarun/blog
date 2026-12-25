@@ -107,27 +107,26 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
 });
 
 function checkLamps(main, garden) {
+  assert.doesNotMatch(main, /temple-lamps|temple-diya|floating-lamps|data-place="(gopura|plinth)"/);
+  const count = html => (html.match(/class="diya"/g) || []).length;
+  const [steps, shrine] = main.split('<div class="sanctum">');
+  assert.match(steps, /class="step-lamps"/);
+  assert.equal(count(steps), 2);
   if (garden === "blue") {
-    assert.match(main, /class="pavilion-lamps"/);
-    assert.equal((main.match(/class="diya"/g) || []).length, 2);
-    assert.doesNotMatch(main, /temple-lamps|temple-diya/);
-    return;
-  }
-  assert.match(main, /<svg class="temple-lamps"/);
-  assert.doesNotMatch(main, /pavilion-lamps|class="diya"/);
-  const sprite = fs.readFileSync(path.join(__dirname, "../public/moonlit-garden/temple-diya.svg"), "utf8");
-  for (const [place, lamp, count] of [
-    ["gopura", "cup", 4],
-    ["doorway", "hanging", 2],
-    ["plinth", "stand", 2],
-  ]) {
-    const group = main.match(new RegExp(`<g data-place="${place}">(.*?)</g>`, "s"));
-    assert.ok(group, place);
-    const lamps = [...group[1].matchAll(/temple-diya\.svg[^"#]*#(\w+)"/g)];
-    assert.deepEqual(lamps.map(match => match[1]), Array(count).fill(lamp), place);
-    assert.ok(sprite.includes(`id="${lamp}"`), lamp);
+    assert.equal(shrine, undefined);
+    assert.doesNotMatch(main, /shivalinga/);
+  } else {
+    assert.match(shrine, /class="shivalinga" src="\/moonlit-garden\/shivalinga\.svg"/);
+    assert.equal(count(shrine), 2);
+    assert.equal(count(main), 4);
   }
 }
+
+test("the original clay diya and Shivalinga are available to the garden", () => {
+  for (const file of ["diya.svg", "shivalinga.svg"]) {
+    assert(fs.existsSync(path.join(__dirname, "../public/moonlit-garden", file)), file);
+  }
+});
 
 for (const [pathname, expected] of [
   ["/engagement", "blue"],
@@ -147,7 +146,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=9`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=10`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -161,7 +160,6 @@ for (const [pathname, expected] of [
     assert.doesNotMatch(main, /<button|\.ics|map-qr|<nav|glimmers/);
     assert.match(main, /class="garden-motion"/);
     checkLamps(main, garden);
-    assert.doesNotMatch(main, /step-lamps|floating-lamps/);
     const fireflies = main.match(/<i class="firefly"[^>]*>/g) || [];
     assert.equal(fireflies.length > 0, garden !== "day");
     if (fireflies.length) {
@@ -191,7 +189,7 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=9`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=10`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
       checkLamps(main, garden);
