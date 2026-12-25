@@ -38,36 +38,25 @@ const lights = [
   [62, 81],
 ];
 
-function DiyaPair() {
-  return (
-    <>
-      <div className="diya">
-        <i />
-      </div>
-      <div className="diya">
-        <i />
-      </div>
-    </>
-  );
-}
-
 export function GardenLights({ garden }: { garden: Garden }) {
   return (
     <div className="garden-lights" aria-hidden="true">
-      <div className="step-lamps">
-        <DiyaPair />
-      </div>
       {garden !== "blue" && (
-        <div className="sanctum">
-          <img
-            className="shivalinga"
-            src="/moonlit-garden/shivalinga.svg"
-            alt=""
-            draggable={false}
-          />
-          <DiyaPair />
-        </div>
+        <img
+          className="shivalinga"
+          src={`/moonlit-garden/shivalinga-${garden}.webp`}
+          alt=""
+          draggable={false}
+        />
       )}
+      <div className="step-lamps">
+        <div className="diya">
+          <i />
+        </div>
+        <div className="diya">
+          <i />
+        </div>
+      </div>
       {garden !== "day" &&
         lights.map(([x, y], i) => (
           <i

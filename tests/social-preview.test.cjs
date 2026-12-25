@@ -107,23 +107,18 @@ test("fallback and soap previews are 1200 by 630 PNGs", () => {
 });
 
 function checkLamps(main, garden) {
-  assert.doesNotMatch(main, /temple-lamps|temple-diya|floating-lamps|data-place="(gopura|plinth)"/);
-  const count = html => (html.match(/class="diya"/g) || []).length;
-  const [steps, shrine] = main.split('<div class="sanctum">');
-  assert.match(steps, /class="step-lamps"/);
-  assert.equal(count(steps), 2);
+  assert.doesNotMatch(main, /temple-lamps|temple-diya|floating-lamps|shivalinga\.svg|class="sanctum"/);
+  assert.match(main, /class="step-lamps"/);
+  assert.equal((main.match(/class="diya"/g) || []).length, 2);
   if (garden === "blue") {
-    assert.equal(shrine, undefined);
     assert.doesNotMatch(main, /shivalinga/);
   } else {
-    assert.match(shrine, /class="shivalinga" src="\/moonlit-garden\/shivalinga\.svg"/);
-    assert.equal(count(shrine), 2);
-    assert.equal(count(main), 4);
+    assert(main.includes(`src="/moonlit-garden/shivalinga-${garden}.webp"`));
   }
 }
 
-test("the original clay diya and Shivalinga are available to the garden", () => {
-  for (const file of ["diya.svg", "shivalinga.svg"]) {
+test("the garden has clay step lamps and both shrine renders", () => {
+  for (const file of ["diya.svg", "shivalinga-day.webp", "shivalinga-night.webp"]) {
     assert(fs.existsSync(path.join(__dirname, "../public/moonlit-garden", file)), file);
   }
 });
@@ -146,7 +141,7 @@ for (const [pathname, expected] of [
     for (const crop of ["steps", "lake", "card"]) {
       const asset = `/moonlit-garden/${garden}-${crop}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", asset)), asset);
-      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=10`);
+      if (crop === "card") assert.equal(meta.get("og:image"), `https://www.varunks.xyz${asset}?v=11`);
       else assert(main.includes(asset), asset);
     }
     assert.equal(meta.get("twitter:image"), meta.get("og:image"));
@@ -189,7 +184,7 @@ for (const [pathname, expected] of [
       assert(main.includes(`lang="${lang}"`));
       const card = `/moonlit-garden/${garden}-card${lang === "en" ? "-en" : ""}.webp`;
       assert(fs.existsSync(path.join(__dirname, "../public", card)), card);
-      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=10`);
+      assert.equal(meta.get("og:image"), `https://www.varunks.xyz${card}?v=11`);
       assert.equal(meta.get("twitter:image"), meta.get("og:image"));
       assert.equal(meta.get("twitter:title"), meta.get("og:title"));
       checkLamps(main, garden);

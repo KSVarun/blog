@@ -4,32 +4,35 @@
   pointer-events: none;
 }
 
-/* Each print has a different top tread. Anchor the clay foot to the stone. */
+/* The walkable steps slope left of the shrine. Anchor each bowl to the
+   exposed tread beside the couple, between the clothing and the foliage. */
 .moonlit .step-lamps {
   position: absolute;
-  top: 72.15%;
-  inset-inline: 44.6%;
+  top: 91.82%;
+  inset-inline: 41.15% 44.5%;
   --spill: 1;
-  --diameter: 12%;
+  --diameter: 8.5%;
 }
 .moonlit[data-garden="day"] .step-lamps {
-  top: 72.38%;
-  inset-inline: 45.3%;
+  top: 89.69%;
+  inset-inline: 41.03% 43.6%;
   --spill: 0.23;
 }
 .moonlit[data-garden="blue"] .step-lamps {
   top: 71.84%;
   inset-inline: 45.55%;
+  --diameter: 12%;
 }
 @media (max-aspect-ratio: 3/5) {
   .moonlit .step-lamps {
-    top: 60.8%;
-    inset-inline: 37.5%;
-    --diameter: 15%;
+    top: 71.12%;
+    inset-inline: 26.75% 30.44%;
+    --diameter: 9%;
   }
   .moonlit[data-garden="day"] .step-lamps {
-    top: 61.1%;
-    inset-inline: 37.5%;
+    top: 69.57%;
+    inset-inline: 30.05% 37%;
+    --diameter: 9.75%;
   }
   .moonlit[data-garden="blue"] .step-lamps {
     top: 57.65%;
@@ -90,72 +93,31 @@
   filter: blur(0.26px);
 }
 
-/* The threshold and door jambs have different positions in each print. */
-.moonlit .sanctum {
-  position: absolute;
-  top: 71.44%;
-  left: 49.78%;
-  width: 1.8%;
-  aspect-ratio: 3 / 5;
-  transform: translate(-50%, -100%);
-  filter: blur(0.026cqh);
-  --diameter: 27%;
-  --spill: 1;
-}
-.moonlit[data-garden="day"] .sanctum {
-  top: 71.98%;
-  left: 49.94%;
-  width: 1.58%;
-  --spill: 0.82;
-}
-@media (max-aspect-ratio: 3/5) {
-  .moonlit .sanctum,
-  .moonlit[data-garden="day"] .sanctum {
-    width: 4.6%;
-    top: 60.46%;
-    left: 49.86%;
-  }
-}
-/* The light pools under the wicks and fades up the back wall. */
-.moonlit .sanctum::before {
-  content: "";
-  position: absolute;
-  inset: 0 -17% -7%;
-  opacity: var(--spill);
-  background: radial-gradient(
-      ellipse 36% 5% at 50% 87%,
-      #100906,
-      #1e0a05b3 52%,
-      transparent
-    ),
-    radial-gradient(ellipse 46% 1% at 50% 91%, #efad664d, transparent),
-    radial-gradient(ellipse 23% 32% at 25% 82%, #ffba57a6, transparent),
-    radial-gradient(ellipse 23% 32% at 75% 82%, #ffba57a6, transparent),
-    radial-gradient(
-      ellipse 52% 70% at 50% 64%,
-      #ffa636d1,
-      #ec812385 48%,
-      #cb581830 78%,
-      transparent
-    );
-  mask-image: linear-gradient(black 86%, transparent);
-}
+/* The render includes the oil lamps, their shadows and the stone floor.
+   Feather its edges into the recessed doorway of each print. */
 .moonlit .shivalinga {
   position: absolute;
-  width: 88%;
-  bottom: 5%;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 71.55%;
+  left: 49.86%;
+  width: 1.89%;
+  transform: translate(-50%, -100%);
+  filter: blur(0.026cqh);
+  mask-image: linear-gradient(transparent, black 23%, black 90%, transparent),
+    linear-gradient(90deg, transparent, black 13%, black 87%, transparent);
+  mask-composite: intersect;
 }
-.moonlit .sanctum .diya {
-  top: 97%;
-  left: 13%;
+.moonlit[data-garden="day"] .shivalinga {
+  top: 72.06%;
+  left: 49.94%;
+  width: 1.66%;
 }
-.moonlit .sanctum .diya:last-child {
-  left: 87%;
-}
-.moonlit .sanctum .diya i {
-  filter: none;
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .shivalinga,
+  .moonlit[data-garden="day"] .shivalinga {
+    width: 4.9%;
+    top: 60.56%;
+    left: 49.86%;
+  }
 }
 
 .moonlit .firefly {
