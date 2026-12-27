@@ -152,6 +152,7 @@ export function mime(name, type) {
   const t = type?.split(";")[0].toLowerCase();
   if (t && t !== "application/octet-stream") return t;
   const ext = name?.split(".").pop().toLowerCase();
+  if (ext === "dng") return "image/x-adobe-dng";
   if (/^(jpg|jpeg|png|gif|avif|webp|bmp|heic|heif|tiff|svg)$/.test(ext))
     return "image/" + (ext === "jpg" ? "jpeg" : ext);
   if (/^(mp4|mov|webm|mkv|avi|m4v|3gp)$/.test(ext)) return "video/" + ext;
@@ -224,7 +225,7 @@ export async function refresh() {
     if (seen.has(cursor)) throw Error("Repeated page. Try refreshing again.");
     seen.add(cursor);
     const r = await request(
-      "/v1/uploads" + (cursor ? "?" + new URLSearchParams({ cursor }) : ""),
+      "/web/uploads" + (cursor ? "?" + new URLSearchParams({ cursor }) : ""),
       { method: "POST" },
     );
     const page = await r.json();

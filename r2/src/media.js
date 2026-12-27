@@ -1,3 +1,4 @@
+import { isDng, dngPreview } from "./dng.js";
 import { warnWhile } from "./unload.js";
 import exifr from "exifr";
 import {
@@ -94,16 +95,33 @@ export async function publish() {
     publishing = false;
   }
 }
-export async function renderImage(source, longest) {
+// Map TIFF orientation to the upright image space, including mirrored shots.
+const transforms = [
+  null,
+  [1, 0, 0, 1],
+  [-1, 0, 0, 1],
+  [-1, 0, 0, -1],
+  [1, 0, 0, -1],
+  [0, 1, 1, 0],
+  [0, 1, -1, 0],
+  [0, -1, -1, 0],
+  [0, -1, 1, 0],
+];
+export async function renderImage(source, longest, orientation = 1) {
   const bitmap = await createImageBitmap(source);
   try {
     const scale = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const matrix = transforms[orientation] || transforms[1];
+    canvas.width = matrix[0] ? width : height;
+    canvas.height = matrix[0] ? height : width;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.transform(...matrix, 0, 0);
+    ctx.drawImage(bitmap, -width / 2, -height / 2, width, height);
     return await new Promise((resolve, reject) =>
       canvas.toBlob(
         (blob) =>
@@ -120,7 +138,13 @@ export async function makeThumb(f, source) {
   if (!isImage(f)) return;
   const key = await thumbKey(f);
   if (has("thumb", f) && remoteThumbs.has(key)) return;
-  const blob = await renders(() => renderImage(source, 512));
+  const input =
+    isDng(f) && source.type !== "image/webp"
+      ? await embeddedPreview(f, source)
+      : { blob: source };
+  const blob = await renders(() =>
+    renderImage(input.blob, 512, input.orientation),
+  );
   await cache("thumb", f, blob);
   signal("thumb");
   if (!remoteThumbs.has(key) && blob.type === "image/webp") {
@@ -297,6 +321,27 @@ export function preview(f) {
     );
   return previews.get(id);
 }
+async function embeddedPreview(f, local) {
+  return dngPreview(f.size, async (offset, length) => {
+    if (local) return local.slice(offset, offset + length).arrayBuffer();
+    const range = offset + "-" + (offset + length - 1);
+    const response = await request(objectURL(f.key), {
+      headers: {
+        Range: "bytes=" + range,
+        "If-Match": f.etag,
+      },
+    });
+    if (
+      response.status !== 206 ||
+      response.headers.get("etag") !== f.etag ||
+      response.headers.get("content-range") !== "bytes " + range + "/" + f.size
+    ) {
+      await response.body?.cancel();
+      throw Error("DNG preview changed. Refresh and retry.");
+    }
+    return response.arrayBuffer();
+  });
+}
 async function buildPreview(f) {
   const hit = await cached("preview", f);
   if (hit) {
@@ -305,12 +350,16 @@ async function buildPreview(f) {
       warnWhile(makeThumb(f, hit.blob)).catch(() => log("thumbnail.failed"));
     return hit;
   }
-  const source = await original(f);
+  const { blob: source, orientation } = isDng(f)
+    ? await downloads(async () =>
+        embeddedPreview(f, (await cached("original", f))?.blob),
+      )
+    : { blob: await original(f) };
   const info = await exifr
     .parse(source, { pick: ["DateTimeOriginal"], reviveValues: false })
     .catch(() => null);
   const captured = info?.DateTimeOriginal;
-  const blob = await renders(() => renderImage(source, 2048));
+  const blob = await renders(() => renderImage(source, 2048, orientation));
   const small = await renders(() => renderImage(blob, 1440));
   await cache("preview", f, small, captured);
   warnWhile(makeThumb(f, small)).catch(() => log("thumbnail.failed"));
