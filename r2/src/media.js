@@ -1,3 +1,4 @@
+import { warnWhile } from "./unload.js";
 import exifr from "exifr";
 import {
   prefix,
@@ -73,11 +74,13 @@ export async function publish() {
       const blob = await db.get("state", id);
       if (!blob) continue;
       try {
-        await request(objectURL(key), {
-          method: "PUT",
-          headers: { "X-R2-Upload": "1" },
-          body: blob,
-        });
+        await warnWhile(
+          request(objectURL(key), {
+            method: "PUT",
+            headers: { "X-R2-Upload": "1" },
+            body: blob,
+          }),
+        );
       } catch (e) {
         if (e.status !== 412) {
           log("thumbnail.publish_failed");
@@ -290,7 +293,7 @@ export function preview(f) {
   if (!previews.has(id))
     previews.set(
       id,
-      buildPreview(f).finally(() => previews.delete(id)),
+      warnWhile(buildPreview(f)).finally(() => previews.delete(id)),
     );
   return previews.get(id);
 }
@@ -299,7 +302,7 @@ async function buildPreview(f) {
   if (hit) {
     log("image.preview.hit");
     if (!has("thumb", f))
-      makeThumb(f, hit.blob).catch(() => log("thumbnail.failed"));
+      warnWhile(makeThumb(f, hit.blob)).catch(() => log("thumbnail.failed"));
     return hit;
   }
   const source = await original(f);
@@ -310,7 +313,7 @@ async function buildPreview(f) {
   const blob = await renders(() => renderImage(source, 2048));
   const small = await renders(() => renderImage(blob, 1440));
   await cache("preview", f, small, captured);
-  makeThumb(f, small).catch(() => log("thumbnail.failed"));
+  warnWhile(makeThumb(f, small)).catch(() => log("thumbnail.failed"));
   return { blob, captured };
 }
 export function download(blob, name) {
@@ -324,7 +327,10 @@ export function download(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-export async function save(f) {
+export function save(f) {
+  return warnWhile(saveCopy(f));
+}
+async function saveCopy(f) {
   try {
     if (!window.showSaveFilePicker) {
       if (!isImage(f) && f.size > 128 * 1048576) {

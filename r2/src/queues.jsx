@@ -1,3 +1,4 @@
+import { warnWhile } from "./unload.js";
 import React, { useState, useRef, useEffect } from "react";
 import { Icon, Btn, Header, useBlob, useEvent } from "./ui.jsx";
 import { active, rows, addFiles, abort, enqueue, notify } from "./upload.js";
@@ -7,7 +8,7 @@ export const batches = [];
 export function share(files) {
   const batch = { id: crypto.randomUUID(), files, ready: [] };
   batches.push(batch);
-  prepare(batch);
+  warnWhile(prepare(batch));
 }
 async function prepare(batch) {
   batch.failed = false;
@@ -123,7 +124,9 @@ function Batch({ batch: b }) {
             {native ? "Share" : "Save"}
           </button>
         ) : (
-          b.failed && <button onClick={() => prepare(b)}>Retry</button>
+          b.failed && (
+            <button onClick={() => warnWhile(prepare(b))}>Retry</button>
+          )
         )}
         <Btn
           name="close"

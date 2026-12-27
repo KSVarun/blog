@@ -1,3 +1,4 @@
+import { warnWhile } from "./unload.js";
 import { db, log, mime, signal, prefix } from "./store.js";
 import { slots, upload, abort } from "./upload.js";
 export const auto = {
@@ -298,7 +299,7 @@ export async function scan() {
       "r2-scan-" + prefix,
       { ifAvailable: true },
       async (lock) => {
-        if (lock) await check();
+        if (lock) await warnWhile(check());
         else {
           status.message = "Scanning in another tab";
           signal("auto");
@@ -306,5 +307,5 @@ export async function scan() {
         }
       },
     );
-  } else await check();
+  } else await warnWhile(check());
 }

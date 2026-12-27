@@ -20,6 +20,7 @@ After deployment, check that an unauthenticated browser is sent to Access. Sign 
 
 ## Browser behavior
 
+- The browser asks for confirmation when leaving, reloading or closing the tab during active transfers, share preparation, gallery sync or folder scans. The browser supplies the wording and may skip the prompt before the first interaction or on mobile. Idle schedules do not trigger a prompt.
 - Leave the tab open. Browsers may suspend background work. Reloading discards the manual queue and prepared shares. Automatic uploads retain multipart checkpoints. The first tab controls the folder schedule.
 - Use a desktop browser with the File System Access API for folder scans and optional local deletion. Deletion starts off. A new upload must pass remote size, hash metadata and attempt checks plus a fresh local checksum before deletion. Duplicates stay on the device. Read-only selections, including drag and drop, stay in place.
 - Wi-Fi only is the default. If the browser hides the network type, choose **Any network** to allow transfers. Unknown connections count toward the mobile limit. Roaming, Data Saver, battery, notifications, sharing, codecs, and haptics depend on browser support. A download fallback is available for sharing.

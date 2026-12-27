@@ -1,3 +1,4 @@
+import { warnWhile } from "./unload.js";
 import React, { useState, useEffect } from "react";
 import { Header, Icon, Modal, Toggle, useEvent, usePref } from "./ui.jsx";
 import {
@@ -285,7 +286,7 @@ function Folder({ id, back }) {
   const [preview, set] = useState("Checking folder…");
   useEffect(() => {
     let stale = false;
-    previewFolder(folder, () => stale)
+    warnWhile(previewFolder(folder, () => stale))
       .then((s) => {
         if (!stale) set(s);
       })
