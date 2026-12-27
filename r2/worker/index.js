@@ -29,7 +29,8 @@ export default {
         { prefix: scope.prefix },
         { headers: privateHeaders },
       );
-    if (url.pathname === "/web/object") return object(request, scope);
+    if (url.pathname === "/web/object")
+      return object(request, scope, env.UPLOADS);
     const asset = await env.ASSETS.fetch(request);
     const headers = new Headers(asset.headers);
     for (const [name, value] of Object.entries(privateHeaders))
