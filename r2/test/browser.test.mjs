@@ -22,7 +22,7 @@ const types = {
   svg: "image/svg+xml",
   webmanifest: "application/manifest+json",
 };
-async function fixture(t) {
+async function fixture(t, { popup = false } = {}) {
   const errors = [];
   const uploads = new Map();
   const parts = [];
@@ -36,12 +36,10 @@ async function fixture(t) {
     etag: '"abc"',
     size: photo.length,
   }));
-  const thumbs = files
-    .slice(0, 80)
-    .map((f) => ({
-      ...f,
-      key: f.key.replace("sha256", "thumbnails") + ".webp",
-    }));
+  const thumbs = files.slice(0, 80).map((f) => ({
+    ...f,
+    key: f.key.replace("sha256", "thumbnails") + ".webp",
+  }));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost");
     const key = url.searchParams.get("key");
@@ -59,6 +57,7 @@ async function fixture(t) {
       );
     }
     if (url.pathname === "/web/object") {
+      if (!key.includes("thumbnails/")) await stats.hold?.(req.method, key);
       if (key === prefix + "movie") {
         const match = req.headers.range?.match(/^bytes=(\d+)-(\d+)$/);
         if (match) {
@@ -146,7 +145,19 @@ async function fixture(t) {
   t.after(() => server.close());
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 390, height: 820 } });
+  const tab = await browser.newPage({ viewport: { width: 390, height: 820 } });
+  // A script-opened tab lets Chrome run its normal close flow. Automation's
+  // force-close command can skip beforeunload in headless Chrome.
+  const page = popup
+    ? (
+        await Promise.all([
+          tab.waitForEvent("popup"),
+          tab.evaluate(() => {
+            window.open("about:blank");
+          }),
+        ])
+      )[0]
+    : tab;
   page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => {
     errors.push(e.message);
@@ -320,5 +331,67 @@ test("folder scans keep duplicates and delete only a newly verified original wit
     return n;
   });
   assert.equal(count, 1);
+  assert.deepEqual(errors, []);
+});
+
+const closeTab = (page) =>
+  page.evaluate(() => {
+    setTimeout(() => window.close(), 0);
+  });
+async function checkCloseWarning(page) {
+  const [dialog] = await Promise.all([
+    page.waitForEvent("dialog"),
+    closeTab(page),
+  ]);
+  assert.equal(dialog.type(), "beforeunload");
+  await dialog.dismiss();
+  assert.equal(page.isClosed(), false);
+}
+
+test("closing the tab warns until the last overlapping transfer finishes", async (t) => {
+  const { page, click, stats, errors } = await fixture(t, { popup: true });
+  const photoJob = Promise.withResolvers();
+  const uploadJob = Promise.withResolvers();
+  t.after(() => {
+    photoJob.resolve();
+    uploadJob.resolve();
+  });
+  stats.hold = (method) =>
+    method === "GET"
+      ? photoJob.promise
+      : method === "PUT"
+        ? uploadJob.promise
+        : undefined;
+
+  const originalRequest = page.waitForRequest(
+    (r) => r.method() === "GET" && r.url().includes("sha256%2F"),
+  );
+  await click("Trip 0.jpg");
+  await originalRequest;
+  await click("Back");
+  await checkCloseWarning(page);
+
+  await click("Upload files");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("in progress"),
+  });
+  const putRequest = page.waitForRequest((r) => r.method() === "PUT");
+  await click("Upload 1 file");
+  await putRequest;
+  photoJob.resolve();
+  await page.locator(".tile .preview").first().waitFor({ state: "attached" });
+  await checkCloseWarning(page);
+  uploadJob.resolve();
+  await page.getByText(/ · Uploaded$/).waitFor();
+  assert.deepEqual(errors, []);
+  page.on("dialog", async (dialog) => {
+    errors.push(dialog.type());
+    await dialog.accept();
+  });
+  const closed = page.waitForEvent("close");
+  await closeTab(page);
+  await closed;
   assert.deepEqual(errors, []);
 });

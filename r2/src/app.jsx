@@ -1,3 +1,4 @@
+import { warnWhile } from "./unload.js";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -14,7 +15,6 @@ import { publish, cleanTemp } from "./media.js";
 import { Gallery } from "./gallery.jsx";
 import { Settings, Auto } from "./settings.jsx";
 import { Shares, Uploads } from "./queues.jsx";
-import { rows, active } from "./upload.js";
 import "./styles.css";
 
 function App() {
@@ -32,7 +32,7 @@ function App() {
     spin(manual);
     fail("");
     try {
-      await refresh();
+      await warnWhile(refresh());
       publish();
     } catch (e) {
       fail("Couldn’t load files. " + e.message);
@@ -64,12 +64,6 @@ function App() {
       if (e.persisted) location.reload();
     });
     window.addEventListener("online", () => sync());
-    window.addEventListener("beforeunload", (e) => {
-      if (rows.some(active)) {
-        e.preventDefault();
-        e.returnValue = true;
-      }
-    });
     (async () => {
       const session = await request("/web/session");
       await connect((await session.json()).prefix);

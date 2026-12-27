@@ -1,3 +1,4 @@
+import { warnWhile } from "./unload.js";
 import {
   MB,
   pool,
@@ -12,7 +13,8 @@ import {
   request,
 } from "./store.js";
 import { makeThumb } from "./media.js";
-export const slots = pool(2);
+const scheduleUpload = pool(2);
+export const slots = (job) => warnWhile(scheduleUpload(job));
 export const partSize = 32 * MB;
 // Keep each HTTP body below Cloudflare's 100 MB request limit.
 export const partLength = (size) =>
@@ -70,10 +72,12 @@ function xml(text, tag) {
 }
 export async function abort(attempt) {
   if (attempt?.uploadId)
-    await request(objectURL(attempt.key, { uploadId: attempt.uploadId }), {
-      method: "DELETE",
-      headers: marker,
-    }).catch(() => log("upload.abort_failed"));
+    await warnWhile(
+      request(objectURL(attempt.key, { uploadId: attempt.uploadId }), {
+        method: "DELETE",
+        headers: marker,
+      }),
+    ).catch(() => log("upload.abort_failed"));
 }
 async function send(file, attempt, checks, report, reserve, checkpoint) {
   const { key, id } = attempt;
