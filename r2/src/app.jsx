@@ -15,6 +15,7 @@ import { publish, cleanTemp } from "./media.js";
 import { Gallery } from "./gallery.jsx";
 import { Settings, Auto } from "./settings.jsx";
 import { Shares, Uploads } from "./queues.jsx";
+import { SessionScreen } from "./session.jsx";
 import "./styles.css";
 
 function App() {
@@ -23,7 +24,7 @@ function App() {
     [loading, load] = useState(true),
     [manual, spin] = useState(false),
     [error, fail] = useState(""),
-    [expired, expire] = useState(false);
+    [sessionStatus, setSessionStatus] = useState("");
   const busy = useRef(false);
   async function sync(manual = false) {
     if (busy.current) return;
@@ -56,10 +57,12 @@ function App() {
       (document.documentElement.dataset.theme = pref("theme", "Follow system"));
     theme();
     events.addEventListener("theme", theme);
-    events.addEventListener("expired", () => {
+    function lock(event) {
       auto.enabled = false;
-      expire(true);
-    });
+      setSessionStatus(event.type);
+    }
+    events.addEventListener("expired", lock);
+    events.addEventListener("signedout", lock);
     window.addEventListener("pageshow", (e) => {
       if (e.persisted) location.reload();
     });
@@ -81,26 +84,12 @@ function App() {
     })().catch((e) => {
       log("startup.failed", { reason: e.name });
       fail(
-        "Couldn’t open your library. Check your connection and browser storage, then sign in again.",
+        "Couldn’t open your library. Check your connection and browser storage, then try again.",
       );
     });
   }, []);
-  if (!ready || expired)
-    return (
-      <main>
-        <h1>R2 Upload</h1>
-        <p>
-          {expired
-            ? "Your Cloudflare session expired."
-            : error || "Checking your Cloudflare session…"}
-        </p>
-        {(error || expired) && (
-          <button className="primary" onClick={() => location.reload()}>
-            Sign in with Cloudflare
-          </button>
-        )}
-      </main>
-    );
+  if (!ready || sessionStatus)
+    return <SessionScreen status={sessionStatus} error={error} />;
   const settings = () => go("settings");
   return (
     <>
