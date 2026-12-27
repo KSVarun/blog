@@ -1,4 +1,4 @@
-import { warnWhile } from "./unload.js";
+import { redirectAfterSignOut, warnWhile } from "./unload.js";
 import React, { useState, useEffect } from "react";
 import { Header, Icon, Modal, Toggle, useEvent, usePref } from "./ui.jsx";
 import {
@@ -86,6 +86,7 @@ function CacheEditor({ kind, close }) {
 }
 export function Settings({ back, go }) {
   const [theme, set] = usePref("theme", "Follow system");
+  const [signingOut, setSigningOut] = useState(false);
   const [advanced, toggle] = useState(false),
     [editing, edit] = useState(null),
     [free, space] = useState(null);
@@ -195,13 +196,14 @@ export function Settings({ back, go }) {
       )}
       {editing && <CacheEditor kind={editing} close={() => edit(null)} />}
       <button
+        disabled={signingOut}
         onClick={() => {
           if (
-            confirm("Stop transfers, disable automatic uploads and sign out?")
+            !confirm("Stop transfers, disable automatic uploads and sign out?")
           )
-            stopAuto()
-              .then(signOut)
-              .finally(() => location.replace("/cdn-cgi/access/logout"));
+            return;
+          setSigningOut(true);
+          stopAuto().then(signOut).finally(redirectAfterSignOut);
         }}
       >
         Sign out

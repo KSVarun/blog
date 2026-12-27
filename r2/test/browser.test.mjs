@@ -395,3 +395,46 @@ test("closing the tab warns until the last overlapping transfer finishes", async
   await closed;
   assert.deepEqual(errors, []);
 });
+
+test("sign-out asks once during a transfer and Cancel keeps the session and tab warning", async (t) => {
+  const { page, click, stats, errors } = await fixture(t, { popup: true });
+  const photoJob = Promise.withResolvers();
+  t.after(() => photoJob.resolve());
+  stats.hold = (method) => (method === "GET" ? photoJob.promise : undefined);
+  const originalRequest = page.waitForRequest(
+    (r) => r.method() === "GET" && r.url().includes("sha256%2F"),
+  );
+  await click("Trip 0.jpg");
+  await originalRequest;
+  await click("Back");
+  await click("Settings");
+
+  const logout = "**/cdn-cgi/access/logout";
+  let redirects = 0;
+  await page.route(logout, (route) => {
+    redirects++;
+    return route.fulfill({ contentType: "text/html", body: "Signed out" });
+  });
+  const dialogs = [];
+  page.once("dialog", async (dialog) => {
+    dialogs.push(dialog.type());
+    await dialog.dismiss();
+  });
+  await click("Sign out");
+  assert.deepEqual(dialogs, ["confirm"]);
+  await checkCloseWarning(page);
+  await click("Back");
+  await page.getByRole("button", { name: "Trip 0.jpg" }).first().waitFor();
+  assert.equal(redirects, 0);
+
+  await click("Settings");
+  dialogs.length = 0;
+  page.on("dialog", async (dialog) => {
+    dialogs.push(dialog.type());
+    await dialog.accept();
+  });
+  await Promise.all([page.waitForURL(logout), click("Sign out")]);
+  assert.deepEqual(dialogs, ["confirm"]);
+  assert.equal(redirects, 1);
+  assert.deepEqual(errors, []);
+});
