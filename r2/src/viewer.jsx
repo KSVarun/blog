@@ -1,3 +1,4 @@
+import { isDng } from "./dng.js";
 import React, { useState, useEffect, useRef } from "react";
 import { Btn, Modal, useEvent, useBlob } from "./ui.jsx";
 import { has, cached, version, objectURL, size } from "./store.js";
@@ -167,6 +168,7 @@ export function Viewer({ file, index, count, move, close }) {
     return () => removeEventListener("keydown", key);
   }, [move, info]);
   async function detail() {
+    if (isDng(file)) return;
     const local = await cached("original", file);
     if (local) display((v) => ({ ...v, blob: local.blob }));
   }

@@ -16,6 +16,37 @@ async function session(request, env) {
     env,
   );
 }
+// With a thumbnail per photo the Android API's 50-key pages take many
+// sequential round trips. Return only the thumbnail keys on the web.
+async function galleryPage(bucket, prefix, cursor) {
+  const page = await bucket.list({
+    prefix,
+    cursor: cursor || undefined,
+    limit: 1000,
+    include: ["customMetadata", "httpMetadata"],
+  });
+  const files = [];
+  for (const file of page.objects) {
+    const { key } = file;
+    if (!key.startsWith(prefix) || key === prefix) continue;
+    files.push(
+      key.startsWith(prefix + "thumbnails/")
+        ? { key }
+        : {
+            key,
+            name: file.customMetadata?.["original-filename-utf8"],
+            type: file.httpMetadata?.contentType,
+            size: file.size,
+            etag: file.httpEtag,
+            uploadedAt: file.uploaded.getTime(),
+          },
+    );
+  }
+  return Response.json(
+    { files, cursor: page.truncated ? page.cursor : null },
+    { headers: privateHeaders },
+  );
+}
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -28,6 +59,12 @@ export default {
       return Response.json(
         { prefix: scope.prefix },
         { headers: privateHeaders },
+      );
+    if (url.pathname === "/web/uploads" && request.method === "POST")
+      return galleryPage(
+        env.UPLOADS,
+        scope.prefix,
+        url.searchParams.get("cursor"),
       );
     if (url.pathname === "/web/object")
       return object(request, scope, env.UPLOADS);

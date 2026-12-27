@@ -48,7 +48,7 @@ async function fixture(t, { popup = false } = {}) {
       res.end(JSON.stringify(data));
     };
     if (url.pathname === "/web/session") return send({ prefix });
-    if (url.pathname === "/v1/uploads") {
+    if (url.pathname === "/web/uploads") {
       if (stats.fail) return send({}, 503);
       return send(
         url.searchParams.has("cursor")

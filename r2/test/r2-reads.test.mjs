@@ -29,14 +29,7 @@ async function fixture(t, outboundService) {
           build.onLoad({ filter: /.*/, namespace: "test" }, () => ({
             contents: `
       const prefix = ${JSON.stringify(prefix)}
-      export default {async fetch(request,env){
-        if (new URL(request.url).pathname === "/v1/uploads") {
-          const page = await env.UPLOADS.list({ prefix, include: ["customMetadata","httpMetadata"] })
-          return Response.json({files:page.objects.map(f=>({
-            key:f.key,size:f.size,etag:f.httpEtag,uploadedAt:f.uploaded.getTime(),
-            type:f.httpMetadata?.contentType,name:f.customMetadata?.["original-filename-utf8"]
-          }))})
-        }
+      export default {async fetch(){
         return Response.json({prefix,endpoint:"https://example.invalid",bucket:"private",accessKeyId:"fixture",secretAccessKey:"fixture",sessionToken:"fixture"})
       }}
     `,
@@ -258,4 +251,65 @@ test("workerd sends signed writes without following or forwarding redirects", as
   assert.equal(redirected.status, 502);
   assert.equal(redirected.headers.has("location"), false);
   assert.equal(requests.length, 2);
+});
+
+test("DNG viewer reads a rotated embedded JPEG without downloading the RAW original", async (t) => {
+  const { bucket, runtime } = await fixture(t);
+  const browser = await chromium.launch({ channel: "chrome" });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7000);
+  const jpeg = Buffer.from(
+    await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 32;
+      return canvas.toDataURL("image/jpeg").split(",")[1];
+    }),
+    "base64",
+  );
+  // A little-endian TIFF header with a directory near the end of the file.
+  const raw = Buffer.alloc(65536);
+  raw.write("II");
+  raw.writeUInt16LE(42, 2);
+  raw.writeUInt32LE(65000, 4);
+  jpeg.copy(raw, 1000);
+  const tags = [
+    [259, 7],
+    [273, 1000],
+    [279, jpeg.length],
+    [274, 6],
+  ];
+  raw.writeUInt16LE(tags.length, 65000);
+  tags.forEach(([tag, value], i) => {
+    const p = 65002 + 12 * i;
+    raw.writeUInt16LE(tag, p);
+    raw.writeUInt16LE(4, p + 2);
+    raw.writeUInt32LE(1, p + 4);
+    raw.writeUInt32LE(value, p + 8);
+  });
+  await bucket.put(key, raw, {
+    httpMetadata: { contentType: "image/x-adobe-dng" },
+    customMetadata: { "original-filename-utf8": "camera.dng" },
+  });
+  await bucket.put(thumb, jpeg, {
+    httpMetadata: { contentType: "image/jpeg" },
+  });
+  const requests = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).searchParams.get("key") === key)
+      requests.push(r.headers().range);
+  });
+  await page.goto(new URL("/web/", await runtime.ready).href);
+  await page.getByRole("button", { name: "camera.dng" }).click();
+  await page.locator(".toolbar .preview").waitFor();
+  await page.waitForFunction(
+    () => document.querySelector(".stage img")?.naturalHeight === 64,
+  );
+  assert.deepEqual(requests, [
+    "bytes=0-7",
+    "bytes=65000-65535",
+    "bytes=1000-" + (999 + jpeg.length),
+  ]);
+  assert.equal(await page.locator(".toolbar .original").count(), 0);
 });
