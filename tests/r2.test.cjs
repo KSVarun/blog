@@ -14,5 +14,7 @@ test("R2 entry uses the Access origin and has no blog tracking", async () => {
     html,
     /https:\/\/r2-upload-credentials\.ksvarun002\.workers\.dev\/web\//,
   );
+  assert.match(html, /<h1>Your private gallery<\/h1>/);
+  assert.match(html, /Sign in with Cloudflare<\/a>/);
   assert.doesNotMatch(html, /<script|googletagmanager|sessionToken/);
 });

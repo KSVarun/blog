@@ -34,7 +34,7 @@ export async function signOut() {
   await forget();
 }
 async function forget() {
-  signal("expired");
+  signal("signedout");
   navigator.serviceWorker?.controller?.postMessage("clear");
   clearTimeout(saveTimer);
   library.clear();
@@ -170,7 +170,8 @@ export const objectURL = (key, params = {}) =>
   "/web/object?" + new URLSearchParams({ key, ...params });
 export function statusError(response) {
   const status = response.status;
-  if (status === 401 || status === 403) signal("expired");
+  if (status === 401 || status === 403 || response.type === "opaqueredirect")
+    signal("expired");
   log("request.failed", {
     status,
     id: response.headers.get("x-amz-request-id"),
@@ -180,7 +181,9 @@ export function statusError(response) {
   });
 }
 export async function request(url, options = {}) {
-  const r = await fetch(url, { redirect: "error", ...options });
+  // Cloudflare Access may return a login redirect instead of a 401.
+  // Detect it without sending an API request to the login page.
+  const r = await fetch(url, { redirect: "manual", ...options });
   if (!r.ok) throw statusError(r);
   return r;
 }
@@ -189,25 +192,19 @@ export const library = new Map(),
 let revision = 0;
 const added = new Map();
 let saveTimer;
-function persist() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(
-    () =>
-      db
-        .put(
-          "state",
-          { files: [...library.values()], thumbs: [...remoteThumbs] },
-          "index",
-        )
-        .catch(() => log("index.save_failed")),
-    250,
-  );
+function saveIndex() {
+  db.put(
+    "state",
+    { files: [...library.values()], thumbs: [...remoteThumbs] },
+    "index",
+  ).catch(() => log("index.save_failed"));
 }
 export function upsert(f) {
   library.set(f.key, f);
   added.set(f.key, ++revision);
   signal("files");
-  persist();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveIndex, 250);
 }
 export async function restore() {
   const data = await db.get("state", "index");
@@ -249,7 +246,10 @@ export async function refresh() {
   remoteThumbs.clear();
   for (const [key, f] of files) library.set(key, f);
   for (const key of thumbs) remoteThumbs.add(key);
-  persist();
+  // Save complete snapshots immediately. A login redirect can interrupt a
+  // delayed write, leaving cached thumbnails without a gallery to display.
+  clearTimeout(saveTimer);
+  saveIndex();
   signal("files");
   log("gallery.refresh", { count: files.size });
 }

@@ -47,8 +47,16 @@ async function fixture(t, { popup = false } = {}) {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(data));
     };
-    if (url.pathname === "/web/session") return send({ prefix });
+    if (url.pathname === "/login") stats.loginRequest = true;
+    if (url.pathname === "/web/session")
+      return send({ prefix: stats.account || prefix });
     if (url.pathname === "/web/uploads") {
+      if (stats.expired) return send({}, 401);
+      if (stats.redirect) {
+        res.writeHead(302, { Location: "/login" });
+        return res.end();
+      }
+      await stats.listing;
       if (stats.fail) return send({}, 503);
       return send(
         url.searchParams.has("cursor")
@@ -436,5 +444,62 @@ test("sign-out asks once during a transfer and Cancel keeps the session and tab 
   await Promise.all([page.waitForURL(logout), click("Sign out")]);
   assert.deepEqual(dialogs, ["confirm"]);
   assert.equal(redirects, 1);
+  assert.deepEqual(errors, []);
+});
+
+test("session expiry hides photos and restores only the verified gallery while refresh is pending", async (t) => {
+  const { page, click, see, stats, errors, shot } = await fixture(t);
+  await page.locator(".tile img").first().waitFor();
+  stats.expired = true;
+  await click("Refresh");
+  await see("Session expired");
+  assert.equal(await page.locator(".tile").count(), 0);
+  await shot("expiry");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await shot("expiry-dark");
+  stats.expired = false;
+  const pending = Promise.withResolvers();
+  t.after(() => pending.resolve());
+  stats.listing = pending.promise;
+  // No thumbnail downloads can help the gallery during this sign-in.
+  await page.route("**/web/object?*", (route) => route.abort());
+  await click("Sign in with Cloudflare");
+  await page.locator(".tile img").first().waitFor();
+  assert.equal(await page.locator(".tiles .pulse").count(), 0);
+  assert.equal(
+    await page.getByRole("button", { name: "Refresh" }).isDisabled(),
+    true,
+  );
+
+  stats.account = "uploads/" + "b".repeat(64) + "/";
+  await page.reload();
+  await page.locator(".tiles .pulse").first().waitFor();
+  assert.equal(await page.locator(".tile").count(), 0);
+  assert.deepEqual(errors, []);
+});
+
+test("a Cloudflare login redirect opens the session screen without following it", async (t) => {
+  const { page, click, see, stats, errors } = await fixture(t);
+  await page.locator(".tile img").first().waitFor();
+  stats.redirect = true;
+  await click("Refresh");
+  await see("Session expired");
+  assert.equal(stats.loginRequest, undefined);
+  assert.deepEqual(errors, []);
+});
+
+test("a failed session check offers a retry without showing cached photos", async (t) => {
+  const { page, click, see, errors } = await fixture(t);
+  await page.locator(".tile img").first().waitFor();
+  await page.route(
+    "**/web/session",
+    (route) => route.fulfill({ status: 503, body: "unavailable" }),
+    { times: 1 },
+  );
+  await page.reload();
+  await see("Gallery unavailable");
+  assert.equal(await page.locator(".tile").count(), 0);
+  await click("Try again");
+  await page.locator(".tile img").first().waitFor();
   assert.deepEqual(errors, []);
 });

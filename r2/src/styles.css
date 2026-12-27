@@ -603,3 +603,56 @@ audio {
     animation: none;
   }
 }
+
+.opening,
+.session {
+  min-height: calc(
+    100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  display: flex;
+  flex-direction: column;
+  max-width: 900px;
+  padding: 0;
+}
+.opening {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--muted);
+}
+.opening img,
+.brand img {
+  border-radius: 30%;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 20px 9px;
+  font-weight: 600;
+}
+.signin {
+  margin: auto;
+  width: min(100%, 408px);
+  padding: 24px 28px 80px;
+  text-align: center;
+}
+.signin svg {
+  margin: auto;
+  max-width: 100%;
+}
+.signin h1 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  margin-top: 26px;
+}
+.signin p {
+  font-size: 16px;
+  margin: 10px 0 28px;
+  text-wrap: balance;
+}
+.signin button {
+  width: 100%;
+  min-height: 52px;
+  font-size: 15px;
+}
