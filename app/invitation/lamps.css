@@ -1,0 +1,211 @@
+.moonlit .garden-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Each garden print shows a different number of exposed steps. */
+.moonlit .step-lamps,
+.moonlit .tread {
+  position: absolute;
+}
+.moonlit .step-lamps {
+  --spill: 0.6;
+}
+.moonlit[data-garden="day"] .step-lamps {
+  --spill: 0.19;
+}
+.moonlit .step-lamps[data-crop] {
+  inset: 0;
+}
+.moonlit .step-lamps[data-crop="portrait"],
+.moonlit
+  .garden-motion[data-crop="portrait"]
+  ~ .garden-lights
+  [data-below-water] {
+  display: none;
+}
+.moonlit[data-garden="blue"] .step-lamps {
+  top: 71.84%;
+  inset-inline: 45.55%;
+  --diameter: 12%;
+  --spill: 1;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .step-lamps[data-crop="wide"] {
+    display: none;
+  }
+  .moonlit .step-lamps[data-crop="portrait"] {
+    display: block;
+  }
+  .moonlit[data-garden="blue"] .step-lamps {
+    top: 57.65%;
+    inset-inline: 38%;
+    --diameter: 14%;
+  }
+}
+.moonlit .diya {
+  position: absolute;
+  width: var(--diameter);
+  aspect-ratio: 120 / 110;
+  transform: translate(-50%, -100%);
+  --lean: 0;
+  --flicker: 0;
+  --side: 1;
+}
+.moonlit .diya:last-child {
+  left: 100%;
+  transform: translate(-50%, -100%) scaleX(-1);
+  /* The bowls face one another, but the wind blows in one direction. */
+  --side: -1;
+}
+.moonlit .diya::before,
+.moonlit .diya::after,
+.moonlit .diya i {
+  content: "";
+  position: absolute;
+}
+/* Light falls off from the wick, then spreads across the horizontal tread. */
+.moonlit .diya::before {
+  inset: -79% -80% -61% -65%;
+  opacity: calc(var(--spill) * (1 + 0.16 * var(--flicker)));
+  transform: translateX(calc(3% * var(--side) * var(--lean)));
+  background: radial-gradient(
+      ellipse 33% 4% at 49% 74%,
+      #ffbd5999,
+      #ff932454 52%,
+      transparent
+    ),
+    radial-gradient(ellipse 39% 11% at 49% 74%, #ff751641, transparent),
+    radial-gradient(
+      ellipse 42% 49% at 60% 50%,
+      #ffcc61fa,
+      #ffa52b99 18%,
+      #ff821a52 41%,
+      #ff631016 72%,
+      transparent
+    );
+  mask-image: linear-gradient(90deg, black 60%, transparent 96%);
+}
+.moonlit .diya::after {
+  inset: 91% 0 -8% -21%;
+  background: radial-gradient(
+    closest-side,
+    #150509fa 12%,
+    #20100ccc 36%,
+    transparent
+  );
+}
+.moonlit .diya i {
+  inset: 0;
+  z-index: 1;
+  background: url("/moonlit-garden/diya.svg?v=2") center / contain no-repeat;
+  filter: blur(0.26px);
+}
+.moonlit .diya i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/moonlit-garden/flame.svg") center / contain no-repeat;
+  /* Cotton wick at (101, 56) in the shared 120 × 110 viewBox. */
+  transform-origin: 84.167% 50.909%;
+  transform: rotate(calc(27deg * var(--side) * var(--lean)))
+    scaleY(calc(1 + 0.1 * var(--flicker)));
+}
+
+/* The render includes the oil lamps, their shadows and the stone floor.
+   Feather its edges into the recessed doorway of each print. */
+.moonlit .shivalinga {
+  position: absolute;
+  top: 71.55%;
+  left: 49.86%;
+  width: 1.89%;
+  transform: translate(-50%, -100%);
+  filter: blur(0.026cqh);
+  mask-image: linear-gradient(transparent, black 23%, black 90%, transparent),
+    linear-gradient(90deg, transparent, black 13%, black 87%, transparent);
+  mask-composite: intersect;
+}
+.moonlit[data-garden="day"] .shivalinga {
+  top: 72.06%;
+  left: 49.94%;
+  width: 1.66%;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .shivalinga,
+  .moonlit[data-garden="day"] .shivalinga {
+    width: 4.9%;
+    top: 60.56%;
+    left: 49.86%;
+  }
+}
+
+.moonlit .firefly {
+  position: absolute;
+  width: clamp(1.7px, 0.32cqh, 3.5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbb0;
+  box-shadow: 0 0 3px 1px #ffd756, 0 0 9px 3px #dafa466b;
+  opacity: 0.48;
+  --dx-fly: 3.8cqh;
+  --dy-fly: 2.9cqh;
+  animation: firefly-flight ease-in-out infinite,
+    firefly-glow ease-in-out infinite;
+}
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .firefly[data-wide] {
+    display: none;
+  }
+}
+.moonlit .firefly:nth-of-type(3n) {
+  --dx-fly: -2.5cqh;
+  --dy-fly: 4.1cqh;
+}
+.moonlit .firefly:nth-of-type(4n) {
+  --dx-fly: 2.1cqh;
+  --dy-fly: -2.4cqh;
+  width: clamp(1.2px, 0.21cqh, 2.8px);
+}
+@keyframes firefly-flight {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  23% {
+    transform: translate(var(--dx-fly), calc(-0.72 * var(--dy-fly)));
+  }
+  44% {
+    transform: translate(calc(0.55 * var(--dx-fly)), var(--dy-fly));
+  }
+  69% {
+    transform: translate(
+      calc(-0.65 * var(--dx-fly)),
+      calc(0.5 * var(--dy-fly))
+    );
+  }
+  88% {
+    transform: translate(
+      calc(-0.24 * var(--dx-fly)),
+      calc(-0.64 * var(--dy-fly))
+    );
+  }
+}
+@keyframes firefly-glow {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  27% {
+    opacity: 0.95;
+  }
+  51% {
+    opacity: 0.42;
+  }
+  64% {
+    opacity: 0.55;
+  }
+  83% {
+    opacity: 0.08;
+  }
+}

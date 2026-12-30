@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110">
+  <defs>
+    <linearGradient id="fire" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#ff7410" stop-opacity=".45"/>
+      <stop offset=".25" stop-color="#ffad20"/>
+      <stop offset=".69" stop-color="#fff99b"/>
+      <stop offset=".91" stop-color="#ffca4e"/>
+      <stop offset="1" stop-color="#ea6844" stop-opacity=".3"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fff5aa" stop-opacity=".89"/>
+      <stop offset=".34" stop-color="#ffbe31" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ff7b0f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- The cotton tip sits under the hottest part of the flame. -->
+  <ellipse cx="100" cy="42" rx="20" ry="44" fill="url(#halo)"/>
+  <path d="M101 62C80 54 100 29 104 2C108 23 123 52 101 62Z" fill="url(#fire)"/>
+  <path d="M101 56C89 51 100 33 103 20C106 36 115 51 101 56Z" fill="#fffdeb"/>
+  <path d="M98 59Q101 43 105 58Z" fill="#f8a63d"/>
+</svg>

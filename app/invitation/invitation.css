@@ -1,0 +1,284 @@
+html:has(.moonlit) {
+  scrollbar-gutter: auto;
+}
+.moonlit {
+  --lake: url("/moonlit-garden/blue-lake.webp");
+  --dx: 0;
+  --dy: 0;
+  --height: 102cqh;
+  --print-height: var(--height);
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  /* Keep the oversize garden from scrolling the heading out of frame on resize. */
+  overflow: clip;
+  container-type: size;
+  color: #241548;
+  background: #e6e9f2;
+  user-select: none;
+  touch-action: pinch-zoom;
+}
+.moonlit[data-garden="day"] {
+  --lake: url("/moonlit-garden/day-lake.webp");
+  color: #143927;
+  background: #d8e6eb;
+}
+.moonlit[data-garden="night"] {
+  --lake: url("/moonlit-garden/night-lake.webp");
+  color: #112f47;
+}
+/* Keep a little space between the map link and the temple finials. */
+@media (min-aspect-ratio: 3/5) {
+  .moonlit:not([data-garden="blue"]) .inscription {
+    position: absolute;
+    inset: 1.2% 3% 4.8%;
+  }
+}
+.moonlit[data-screen="rings"] {
+  cursor: pointer;
+}
+.moonlit .vista,
+.moonlit .scenery,
+.moonlit .moon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.moonlit .vista {
+  top: -0.6cqh;
+  bottom: auto;
+  height: var(--height);
+}
+.moonlit .print {
+  position: absolute;
+  height: 100%;
+  aspect-ratio: 1672 / 941;
+  width: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.moonlit .print picture img,
+.moonlit .garden-motion,
+.moonlit .shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.moonlit .garden-motion[data-crop="portrait"] {
+  visibility: hidden;
+}
+/* The tablet view reserves the bottom of the frame for the reflection. */
+.moonlit:has(.garden-motion[data-foreground]) {
+  --height: 90cqh;
+}
+.moonlit .garden-motion[data-foreground],
+.moonlit .garden-motion[data-foreground] + .shade {
+  height: calc(100% * 1069 / 941);
+  --couple: 12% 24% at 49% 72%;
+  --sky: 18% 28% at 50% 26%;
+}
+/* Shade the foliage, with openings for the sky and the couple on the path. */
+.moonlit .shade {
+  --couple: 12% 28% at 49% 82%;
+  --sky: 18% 32% at 50% 30%;
+  background: radial-gradient(ellipse at 50% 50%, #09163085, #000613bb);
+  mask-image: radial-gradient(ellipse var(--couple), transparent 25%, #000 100%),
+    radial-gradient(ellipse var(--sky), #0002 64%, #000 100%);
+  mask-composite: intersect;
+}
+.moonlit[data-garden="day"] .shade {
+  background: linear-gradient(145deg, #14240733, #08170e80);
+}
+.moonlit .moon {
+  height: var(--print-height);
+  width: calc(var(--print-height) * 2 / 3);
+  left: 50%;
+  right: auto;
+  container-type: size;
+  transform: translateX(-50%);
+}
+.moonlit .overture {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-1cqh) scale(0.9);
+  transform-origin: 50% 30%;
+  transition: opacity 0.52s, transform 0.8s ease-in-out, visibility 0s 0.85s;
+  pointer-events: none;
+}
+.moonlit[data-screen="rings"] .overture {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.moonlit .wedding-date {
+  position: absolute;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Baskerville, Georgia, serif;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  top: 36%;
+  height: 4%;
+  gap: 1.4cqh;
+  font-size: 2.55cqh;
+  letter-spacing: 0.14em;
+}
+.moonlit[data-screen="rings"] .wedding-date {
+  animation: ink-in 0.9s cubic-bezier(0.22, 0.7, 0.25, 1) 0.55s backwards;
+}
+.moonlit .wedding-date span {
+  font-size: 1.3cqh;
+  color: #b66c33;
+}
+.moonlit .wedding-date:before,
+.moonlit .wedding-date:after {
+  content: "";
+  height: 1px;
+  width: 4.5cqh;
+  background: linear-gradient(90deg, transparent, #b6712c);
+}
+.moonlit .wedding-date:after {
+  transform: scaleX(-1);
+}
+.moonlit .overture canvas {
+  position: absolute;
+  width: 74%;
+  height: 26%;
+  left: 13%;
+  top: 11%;
+  transform: translate(calc(var(--dx) * 1cqh), calc(var(--dy) * 0.55cqh));
+}
+.moonlit .inscription > svg {
+  height: 100%;
+  width: 100%;
+}
+.moonlit .inscription text {
+  font-family: Baskerville, Georgia, "Times New Roman", serif;
+}
+.moonlit .inscription a {
+  position: absolute;
+  top: 40.88%;
+  left: 25%;
+  width: 50%;
+  height: 8.85%;
+  border: 1px solid #964d3373;
+  border-radius: 100px;
+  color: #873d31;
+  background: linear-gradient(170deg, #fffbe87d, #ffebbd66);
+  box-shadow: 0 3px 8px #b3792818, inset 0 1px #fffbd9;
+  transition: background 0.35s, box-shadow 0.35s;
+}
+.moonlit .inscription a:hover,
+.moonlit .inscription a:focus-visible {
+  background: #fff7dd;
+  box-shadow: 0 3px 10px #a2562144;
+}
+.moonlit .inscription a svg {
+  width: 100%;
+  height: 100%;
+}
+.moonlit[data-screen="rings"] .inscription {
+  visibility: hidden;
+}
+@media (scripting: enabled) {
+  .moonlit[data-screen="loading"] .inscription {
+    animation: recover-content 6s step-end;
+  }
+  @keyframes recover-content {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+}
+.moonlit[data-screen="invitation"] .inscription > svg use,
+.moonlit[data-screen="invitation"][lang="en"] .inscription > svg > g > *,
+.moonlit[data-screen="invitation"] .inscription a {
+  animation: ink-in 0.75s cubic-bezier(0.22, 0.7, 0.25, 1) backwards;
+}
+.moonlit[data-screen="invitation"] .inscription tspan {
+  animation: letter-in 0.55s ease-out backwards;
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+  }
+}
+.moonlit[data-screen="invitation"] .inscription a {
+  animation-delay: 1.36s;
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* The tall print extends the tree canopy and steps. Keep the letters and
+   jewelry centered over the moon independently of the viewport crop. */
+@media (max-aspect-ratio: 3/5) {
+  .moonlit .garden-motion[data-crop="portrait"] {
+    visibility: visible;
+  }
+  .moonlit .garden-motion[data-crop="wide"] {
+    visibility: hidden;
+  }
+  .moonlit .print {
+    aspect-ratio: 841 / 1870;
+  }
+  .moonlit .shade {
+    --couple: 28% 17% at 49% 67%;
+    --sky: 50% 21% at 50% 31%;
+  }
+  .moonlit {
+    --height: max(228cqw, 109cqh);
+    --print-height: calc(var(--height) * 0.63);
+  }
+  .moonlit .vista {
+    /* Trade a little canopy for more of the crossing on shorter phones. */
+    top: calc(33cqh - var(--height) * 0.3075 - max(0px, 72cqw - 36cqh));
+  }
+  .moonlit .moon {
+    top: 12%;
+    bottom: auto;
+  }
+}
+@media (min-aspect-ratio: 16/9) {
+  .moonlit:before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    background: var(--lake) center/100% 100%;
+    filter: brightness(0.58) blur(8px);
+  }
+  .moonlit .scenery {
+    mask-image: linear-gradient(
+      90deg,
+      transparent calc(50% - 89cqh),
+      black calc(50% - 76cqh),
+      black calc(50% + 76cqh),
+      transparent calc(50% + 89cqh)
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moonlit * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .moonlit .inscription {
+    visibility: visible !important;
+  }
+}
